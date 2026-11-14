@@ -9,6 +9,8 @@ const MIN = { "Task 1": 150, "Task 2": 250 };
 const MINUTES = { "Task 1": 20, "Task 2": 40 };
 const KEEP = 30;
 const DRAFT_KEY = (email) => `ielts8-essay-draft-${email}`;
+// A lesson's "Writing under exam conditions" button sets this before opening the page: the task to start, timer on.
+export const EXAM_KEY = "ielts8_essay_exam";
 
 const LINKERS = {
   Addition: ["furthermore", "moreover", "in addition", "additionally", "also"],
@@ -121,8 +123,8 @@ function useEssays(email, store) {
   return [list, add];
 }
 
-function Timer({ task }) {
-  const [left, setLeft] = useState(null);
+function Timer({ task, autoStart }) {
+  const [left, setLeft] = useState(autoStart ? MINUTES[task] * 60 : null);
   useEffect(() => {
     if (left == null || left <= 0) return undefined;
     const id = setTimeout(() => setLeft((s) => s - 1), 1000);
@@ -140,7 +142,10 @@ function Timer({ task }) {
 
 export default function EssayCheckerPage({ email, store, check, Report, skeletons }) {
   const draft = useMemo(() => { try { return JSON.parse(localStorage.getItem(DRAFT_KEY(email)) || "{}"); } catch (e) { return {}; } }, [email]);
-  const [task, setTask] = useState(draft.task || "Task 2");
+  const exam = useMemo(() => {
+    try { const t = sessionStorage.getItem(EXAM_KEY); sessionStorage.removeItem(EXAM_KEY); return MIN[t] ? t : null; } catch (e) { return null; }
+  }, []);
+  const [task, setTask] = useState(exam || draft.task || "Task 2");
   const [prompt, setPrompt] = useState(draft.prompt || "");
   const [text, setText] = useState(draft.text || "");
   const [skel, setSkel] = useState("");
@@ -198,7 +203,7 @@ export default function EssayCheckerPage({ email, store, check, Report, skeleton
           <div className="ec-row" role="group" aria-label="Task">
             {["Task 1", "Task 2"].map((t) => <button key={t} type="button" className="ec-pill" aria-pressed={task === t} onClick={() => { setTask(t); setSkel(""); }}>{t}</button>)}
           </div>
-          <Timer key={task} task={task} />
+          <Timer key={task} task={task} autoStart={exam === task} />
         </div>
         <label className="ec-lbl" htmlFor="ec-prompt">The question (optional, but the check is better with it)</label>
         <input id="ec-prompt" className="ec-in" value={prompt} onChange={(e) => setPrompt(e.target.value)}

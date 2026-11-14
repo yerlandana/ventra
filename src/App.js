@@ -9,10 +9,10 @@ import WorkbookPage from "./WorkbookPage";
 import DailyPage, { DailyStrip } from "./DailyPage";
 import WordGames from "./WordGames";
 import LoginScene from "./LoginScene";
-import MockHub, { MockStrip } from "./MockHub";
+import MockHub, { MockStrip, LessonMocks } from "./MockHub";
 import { MOCKS } from "./mockTests";
 import RealEnglishPage, { CourseCatalog, RealEnglishReport } from "./RealEnglishPage";
-import EssayCheckerPage, { EssaysReport } from "./EssayCheckerPage";
+import EssayCheckerPage, { EssaysReport, EXAM_KEY } from "./EssayCheckerPage";
 import { LESSON_WORDS } from "./lessonWords";
 import { LEVELS as WORKBOOK_LEVELS } from "./workbook";
 import { MC_DECK, MC_GAME, MC_READING, MC_SPEAKING, MC_PIE, MC_WRITING } from "./masterclass";
@@ -3710,6 +3710,10 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
           ))}
         </div>
       )}
+
+      <LessonMocks key={lesson.id} email={session.email} store={{ load: () => FB.getMocks(session.email), save: (m) => FB.setMocks(session.email, m) }}
+        skill={lesson.tag} task={/Task 1/.test(lesson.title) ? "Task 1" : "Task 2"}
+        onWriting={(task) => { try { sessionStorage.setItem(EXAM_KEY, task); } catch (e) { /* opens without the timer */ } setPage("essays"); window.scrollTo(0, 0); }} />
 
       {lesson.mockLink && (
         <button onClick={() => openLesson(lesson.mockLink)} style={{ display:"flex", alignItems:"center", gap:12, width:"100%", textAlign:"left", background:"#F1EFFC", border:"none", borderRadius:16, padding:"14px 18px", marginBottom:20, cursor:"pointer", fontFamily:"inherit", color:"#14123F" }}>

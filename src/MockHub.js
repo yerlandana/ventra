@@ -1,5 +1,6 @@
 // Mock Tests hub: every full practice test in one place, with the student's last and best result.
-// MockHub is the full page, MockStrip the short row on the dashboard.
+// MockHub is the full page, MockStrip the short row on the dashboard, LessonMocks the block inside a lesson.
+// Tests open in MockFrame, inside the platform in the same tab (screen recording follows one tab only).
 // props: email, store { load, save } for the account copy of the results.
 import { useEffect, useState } from "react";
 import { MOCKS, SKILLS, SKILL_COLOR, syncResults, readLocal, mergeResults, statsFor, fmtDate } from "./mockTests";
@@ -42,14 +43,19 @@ const STYLE = `
 .mh-row .muted{color:var(--muted);font-size:12.5px}
 .mh-note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
 .mh-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
-.mh-mini{display:flex;flex-direction:column;gap:6px;text-align:left;background:#F7F7FB;border:none;border-radius:18px;padding:14px 16px;position:relative;overflow:hidden}
+.mh-mini{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:#F7F7FB;border:none;border-radius:18px;padding:14px 16px;position:relative;overflow:hidden}
 .mh-mini:hover{background:#F1EFFC}
 .mh-mini b{font-size:14.5px;line-height:1.3}
 .mh-mini .mh-meta{font-size:12.5px}
+.mh-frame{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#fff}
+.mh-frame-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#15225A;color:#fff;flex-shrink:0}
+.mh-frame-bar button{border:none;border-radius:10px;padding:8px 14px;background:#C9973A;color:#15225A;font-weight:800;font-size:14px}
+.mh-frame-bar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.mh-frame iframe{flex:1;width:100%;border:0;display:block}
 .mh-mini .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:#fff;color:var(--indigo)}
 `;
 
-function useMockResults(email, store) {
+export function useMockResults(email, store) {
   const [results, setResults] = useState(() => mergeResults([], readLocal(email)));
   useEffect(() => {
     let alive = true;
@@ -58,9 +64,17 @@ function useMockResults(email, store) {
     // A test opens in a new tab; coming back to this tab picks up the new result.
     const onFocus = () => run();
     const onVisible = () => { if (document.visibilityState === "visible") run(); };
+    // A test running inside MockFrame writes to localStorage; the storage event tells this page at once.
+    const onStorage = (e) => { if (e.key === "ielts8-mock-results") run(); };
     window.addEventListener("focus", onFocus);
+    window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", onVisible);
-    return () => { alive = false; window.removeEventListener("focus", onFocus); document.removeEventListener("visibilitychange", onVisible); };
+    return () => {
+      alive = false;
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
     // The store object is rebuilt on every render of the parent; the email decides whose results these are.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [email]);
@@ -71,7 +85,27 @@ const bandText = (r) => (r.band == null ? (r.id.startsWith("speaking") ? "Record
 const scoreText = (r) =>
   r.raw != null ? `${r.raw}/${r.total} correct` : r.answered != null ? `${r.answered}/${r.total} answers recorded${r.self ? " · self-assessed" : ""}` : "";
 
-function MockCard({ m, stats }) {
+// The test page inside the platform, full screen, with a way back. Same tab, so a tab recording keeps going.
+export function MockFrame({ m, onClose }) {
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  return (
+    <div className="mh mh-frame" role="dialog" aria-modal="true" aria-label={m.title}>
+      <style>{STYLE}</style>
+      <div className="mh-frame-bar">
+        <button type="button" onClick={onClose}>← Back</button>
+        <b>{m.title}</b>
+        <span style={{ fontSize: 12.5, opacity: 0.8 }}>{m.time}</span>
+      </div>
+      <iframe title={m.title} src={m.href} allow="microphone; autoplay; fullscreen" />
+    </div>
+  );
+}
+
+function MockCard({ m, stats, onOpen }) {
   return (
     <article className="mh-card" style={{ "--c": SKILL_COLOR[m.skill] }}>
       <span className="mh-skill"><i />{m.skill}</span>
@@ -89,9 +123,9 @@ function MockCard({ m, stats }) {
       ) : (
         <div className="mh-result none">Not taken yet</div>
       )}
-      <a className={"mh-go" + (stats ? " again" : "")} href={m.href} target="_blank" rel="noreferrer">
-        {stats ? "Take it again" : "Start the test"} <span aria-hidden="true">↗</span>
-      </a>
+      <button type="button" className={"mh-go" + (stats ? " again" : "")} onClick={() => onOpen(m)}>
+        {stats ? "Take it again" : "Start the test"} <span aria-hidden="true">→</span>
+      </button>
     </article>
   );
 }
@@ -99,6 +133,14 @@ function MockCard({ m, stats }) {
 export default function MockHub({ email, store }) {
   const results = useMockResults(email, store);
   const [skill, setSkill] = useState("All");
+  // The dashboard row and lessons can ask for one test to open straight away.
+  const [open, setOpen] = useState(() => {
+    try {
+      const id = sessionStorage.getItem(OPEN_KEY);
+      sessionStorage.removeItem(OPEN_KEY);
+      return MOCKS.find((m) => m.id === id) || null;
+    } catch (e) { return null; }
+  });
   const shown = MOCKS.filter((m) => skill === "All" || m.skill === skill);
   const taken = new Set(results.map((r) => r.id)).size;
   const bestOf = (s) => {
@@ -112,7 +154,7 @@ export default function MockHub({ email, store }) {
       <style>{STYLE}</style>
       <section className="mh-hero">
         <h2>Mock Tests</h2>
-        <p>Full practice tests in the IELTS format. Each one opens in a new tab and runs like the real exam. Your result comes back here when you finish.</p>
+        <p>Full practice tests in the IELTS format. Each one runs like the real exam, and your result is saved here when you finish.</p>
         <div className="mh-stats">
           <div className="mh-stat"><b>{taken}/{MOCKS.length}</b><span>tests taken</span></div>
           {["Listening", "Reading"].map((s) => (
@@ -128,7 +170,7 @@ export default function MockHub({ email, store }) {
       </div>
 
       <div className="mh-grid">
-        {shown.map((m) => <MockCard key={m.id} m={m} stats={statsFor(results, m.id)} />)}
+        {shown.map((m) => <MockCard key={m.id} m={m} stats={statsFor(results, m.id)} onOpen={setOpen} />)}
         {writingSoon && (
           <article className="mh-card mh-soon" style={{ "--c": SKILL_COLOR.Writing }}>
             <span className="mh-skill"><i />Writing</span>
@@ -156,12 +198,16 @@ export default function MockHub({ email, store }) {
           <div className="mh-note">Bands are estimates. Speaking is self-assessed: send your recordings to your teacher for a real score.</div>
         </section>
       )}
+      {open && <MockFrame m={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
+export const OPEN_KEY = "ielts8_open_mock";
+
 export function MockStrip({ email, store }) {
   const results = useMockResults(email, store);
+  const [open, setOpen] = useState(null);
   return (
     <div className="mh">
       <style>{STYLE}</style>
@@ -169,15 +215,58 @@ export function MockStrip({ email, store }) {
         {MOCKS.map((m) => {
           const s = statsFor(results, m.id);
           return (
-            <a key={m.id} className="mh-mini" href={m.href} target="_blank" rel="noreferrer" style={{ textDecoration: "none", color: "inherit" }}>
+            <button key={m.id} type="button" className="mh-mini" onClick={() => setOpen(m)}>
               <span className="mh-skill" style={{ "--c": SKILL_COLOR[m.skill] }}><i />{m.skill}</span>
               <b>{m.title}</b>
               <span className="mh-meta">{m.time} · {m.items}</span>
               <span className="tag">{s ? `Last: ${bandText(s.last)} · ${fmtDate(s.last.at)}` : "Not taken yet"}</span>
-            </a>
+            </button>
           );
         })}
       </div>
+      {open && <MockFrame m={open} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}
+
+// The mock tests of a lesson's skill, shown inside the lesson. skill: the lesson tag (Listening, Reading,
+// Writing, Speaking or Mock). There is no Writing test page yet, so Writing opens the Essay Checker with the
+// exam timer (onWriting(task) is called with "Task 1" or "Task 2").
+export function LessonMocks({ email, store, skill, task, onWriting }) {
+  const results = useMockResults(email, store);
+  const [open, setOpen] = useState(null);
+  const list = skill === "Mock" ? MOCKS : MOCKS.filter((m) => m.skill === skill);
+  const writing = skill === "Writing" || skill === "Mock";
+  if (!list.length && !writing) return null;
+  return (
+    <div className="mh" style={{ marginBottom: 20 }}>
+      <style>{STYLE}</style>
+      <div style={{ background: "#fff", border: "1px solid #ECEBF3", borderRadius: 20, padding: 16 }}>
+        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>Mock test{list.length + (writing ? 1 : 0) > 1 ? "s" : ""}: {skill === "Mock" ? "all skills" : skill}</div>
+        <div style={{ fontSize: 13, color: "#6E6C8A", marginBottom: 12 }}>Practise under exam conditions. The test opens right here, and your result is saved to Mock Tests.</div>
+        <div className="mh-strip">
+          {list.map((m) => {
+            const s = statsFor(results, m.id);
+            return (
+              <button key={m.id} type="button" className="mh-mini" onClick={() => setOpen(m)}>
+                <span className="mh-skill" style={{ "--c": SKILL_COLOR[m.skill] }}><i />{m.skill}</span>
+                <b>{m.title}</b>
+                <span className="mh-meta">{m.time} · {m.items}</span>
+                <span className="tag">{s ? `Last: ${bandText(s.last)} · ${fmtDate(s.last.at)}` : "Start the test →"}</span>
+              </button>
+            );
+          })}
+          {writing && (
+            <button type="button" className="mh-mini" onClick={() => onWriting(task)}>
+              <span className="mh-skill" style={{ "--c": SKILL_COLOR.Writing }}><i />Writing</span>
+              <b>Writing {task} under exam conditions</b>
+              <span className="mh-meta">{task === "Task 1" ? "20 min · 150 words" : "40 min · 250 words"} · AI band</span>
+              <span className="tag">Open the Essay Checker →</span>
+            </button>
+          )}
+        </div>
+      </div>
+      {open && <MockFrame m={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
