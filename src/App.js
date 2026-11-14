@@ -3492,7 +3492,8 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
   // The Words step is optional, so it never holds back the lesson or the next module.
   const firstOpen = steps.findIndex(s => !s.done && !s.optional);
   const free = isAdmin || !!lp.quizDone;
-  const isLocked = (i) => !free && firstOpen !== -1 && i > firstOpen;
+  // Optional steps (Words) are open to everyone from the start.
+  const isLocked = (i) => !free && !steps[i].optional && firstOpen !== -1 && i > firstOpen;
   const current = activeStep || (firstOpen === -1 ? steps[0].key : steps[firstOpen].key);
   const currentIdx = steps.findIndex(s => s.key === current);
   const allStepsDone = firstOpen === -1;
