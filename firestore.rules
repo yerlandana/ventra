@@ -1,7 +1,7 @@
 rules_version = '2';
 
-// IELTS8 LMS — Firestore security rules
-// Deploy: paste into Firebase Console → Firestore Database → Rules → Publish
+// IELTS8 LMS - Firestore security rules
+// Deploy: paste into Firebase Console -> Firestore Database -> Rules -> Publish
 // (or `firebase deploy --only firestore:rules` if you set up the CLI).
 //
 // Access goes to the teacher and to students on the roster (students/{email}) who are not revoked.
@@ -27,7 +27,7 @@ service cloud.firestore {
         && userEmail() in ['sabinabekbulat1@gmail.com', 'yedige.kurmanali@gmail.com'];
     }
 
-    // ── Students roster ──
+    // Students roster
     // Members can read it (the leaderboard lists every student). Anyone signed in may read only their own
     // document, so the sign-in screen can tell "not on the list" and "revoked" apart.
     // Only the teacher can add/remove/change a student's status.
@@ -41,23 +41,23 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLogin']) );
     }
 
-    // ── Per-student progress ── (members read all for the leaderboard; a student writes only their own)
+    // Per-student progress (members read all for the leaderboard; a student writes only their own)
     match /progress/{studentEmail} {
       allow read:  if isMember();
       allow write: if isAdmin() || (isStudent() && userEmail() == studentEmail);
     }
 
-    // ── Per-student submissions ── (private: only the owner and the teacher)
+    // Per-student submissions (private: only the owner and the teacher)
     match /submissions/{studentEmail} {
       allow read:  if isAdmin() || (isStudent() && userEmail() == studentEmail);
       allow write: if isAdmin() || (isStudent() && userEmail() == studentEmail);
     }
 
-    // ── AI check counter ── written by api/check-writing.js with the student's own sign-in.
+    // AI check counter written by api/check-writing.js with the student's own sign-in.
     // The count can only go up by one per check and is capped per day, so a student cannot reset it
     // and the server refuses the check once the write is refused. Days are counted in UTC.
     match /usage/{studentEmail} {
-      function today() { return math.floor(request.time.toMillis() / 86400000); }
+      function today() { return math.floor(request.time.toMillis() / 86400000.0); }
       function limitOk() { return request.resource.data.count <= 15; }
       allow read: if isAdmin() || (isStudent() && userEmail() == studentEmail);
       allow create: if isStudent() && userEmail() == studentEmail
@@ -71,7 +71,7 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // ── Course content ── readable by members, editable by teacher only
+    // Course content readable by members, editable by teacher only
     match /config/{docId} {
       allow read:  if isMember();
       allow write: if isAdmin();
