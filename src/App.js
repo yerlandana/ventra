@@ -44,10 +44,8 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 const ADMIN_EMAIL = "dyerlanova@gmail.com";
 // Students who can log in directly (no DB entry needed) with every module unlocked.
-const FULL_ACCESS = {
-  "sabinabekbulat1@gmail.com": "Sabina",
-  "yedige.kurmanali@gmail.com": "Yedige",
-};
+// Empty: every student now comes from the roster the teacher manages in Admin.
+const FULL_ACCESS = {};
 const hasFullAccess = (email) => !!FULL_ACCESS[(email || "").trim().toLowerCase()];
 
 // ─── AUTH: verify a signed-in Google user and build their session ───
