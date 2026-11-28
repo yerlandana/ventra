@@ -52,7 +52,7 @@ service cloud.firestore {
     // and the server refuses the check once the write is refused. Days are counted in UTC.
     match /usage/{studentEmail} {
       function today() { return math.floor(request.time.toMillis() / 86400000.0); }
-      function limitOk() { return request.resource.data.count <= 15; }
+      function limitOk() { return request.resource.data.count <= 3; }
       allow read: if isAdmin() || (isStudent() && userEmail() == studentEmail);
       allow create: if isStudent() && userEmail() == studentEmail
         && request.resource.data.keys().hasOnly(['day', 'count'])

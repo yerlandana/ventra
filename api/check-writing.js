@@ -58,7 +58,7 @@ async function allowedEmail(idToken) {
 // Daily limit on AI checks per student (must match the `usage` rule in firestore.rules).
 // The counter is written with the student's own sign-in; the Firestore rule only lets it go up by one
 // and caps it, so the server refuses the check when the write is refused. Days are counted in UTC.
-const DAILY_LIMIT = 15;
+const DAILY_LIMIT = 3;
 async function countCheck(email, idToken) {
   const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/usage/${encodeURIComponent(email)}`;
   const headers = { Authorization: `Bearer ${idToken}`, "Content-Type": "application/json" };
