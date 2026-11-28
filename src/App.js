@@ -9,7 +9,7 @@ import WorkbookPage from "./WorkbookPage";
 import DailyPage, { DailyStrip } from "./DailyPage";
 import WordGames from "./WordGames";
 import LoginScene from "./LoginScene";
-import MockHub, { MockStrip, LessonMocks } from "./MockHub";
+import MockHub, { MockStrip, LessonMocks, MockFrame } from "./MockHub";
 import { MOCKS } from "./mockTests";
 import RealEnglishPage, { CourseCatalog, RealEnglishReport } from "./RealEnglishPage";
 import EssayCheckerPage, { EssaysReport, EXAM_KEY } from "./EssayCheckerPage";
@@ -2728,6 +2728,7 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
         {item("workbook","Writing Workbook","pen")}
         {item("discussion","Discussion American Style","mic")}
         {item("speaking","Speaking","mic")}
+        {item("pronounce","Pronunciation 🍋","mic")}
         {link("/skyielts-writing.html","Writing Bands","pen")}
         {item("essays","Essay Checker","check")}
         {item("psych","Mindset","leaf")}
@@ -4429,6 +4430,7 @@ export default function App() {
     page === "dashboard" ? <Dashboard session={session} modules={modules} /> :
     page === "skeletons" ? <SkeletonsPage /> :
     page === "daily" ? <DailyPage /> :
+    page === "pronounce" ? <MockFrame m={{ title:"Pronunciation Challenge & Shadowing", href:"/pronunciation-challenge.html", time:"🇺🇸" }} onClose={() => setPage("course")} /> :
     page === "essays" ? <EssayCheckerPage key={session.email} email={session.email} store={{ load: () => FB.getEssays(session.email), save: (e) => FB.setEssays(session.email, e) }} check={requestAiCheck} Report={AiReport} skeletons={SKELETONS} /> :
     page === "realenglish" ? <RealEnglishPage key={session.email} email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }} /> :
     page === "mocks" ? <MockHub key={session.email} email={session.email} store={{ load: () => FB.getMocks(session.email), save: (m) => FB.setMocks(session.email, m) }} /> :

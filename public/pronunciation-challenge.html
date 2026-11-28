@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pronunciation Challenge · IELTS8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0826;--indigo:#2A2680;--navy:#15225A;--gold:#C9973A;--gold2:#E4BF6C;--cream:#FFF6E2;--lav:#D9D5F7;--ok:#34C27A;--bad:#F25C54;--lemon:#FFE14D}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(120% 80% at 10% 0%,#2B2470 0%,#120F3C 45%,#0A0826 100%) fixed;color:#fff;font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+.brand{font-weight:800;letter-spacing:.02em}.brand b{color:var(--gold2)}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.pill{border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px}
+.pill[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.spacer{flex:1}
+h1{font-size:clamp(34px,7vw,60px);line-height:1.02;margin:6px 0 10px;color:var(--cream)}
+h1 i{color:var(--gold2);font-style:normal}
+.sub{color:var(--lav);font-size:16px;line-height:1.5;max-width:52ch;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.lv{position:relative;text-align:left;border:none;border-radius:20px;padding:16px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);transition:transform .15s,border-color .15s}
+.lv:hover{transform:translateY(-3px);border-color:var(--gold2)}
+.lv .em{font-size:30px}.lv .nm{display:block;font-size:24px;font-weight:800;margin-top:6px}.lv .tt{display:block;color:var(--lav);font-size:14px;font-weight:700}
+.lv .ex{display:block;margin-top:8px;font-size:12.5px;color:#B9B4E6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv.boss{background:linear-gradient(160deg,rgba(242,92,84,.35),rgba(201,151,58,.18));border-color:rgba(242,92,84,.5)}
+.lv .best{position:absolute;top:12px;right:12px;font-size:12px;font-weight:800;background:rgba(0,0,0,.25);padding:3px 8px;border-radius:99px}
+.hud{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lives{display:flex;gap:6px;font-size:28px}
+.lives span{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.08)}
+.lives span.hit{background:rgba(255,225,77,.18);animation:drop .5s cubic-bezier(.2,.8,.2,1.4)}
+@keyframes drop{from{transform:translateY(-30px) scale(.4)}to{transform:none}}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 18px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s}
+.stage{text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:26px 18px 22px;position:relative;overflow:hidden}
+.word{font-weight:800;line-height:1.08;color:var(--cream);overflow-wrap:anywhere;word-break:break-word;margin:6px 0 4px;text-shadow:0 6px 30px rgba(0,0,0,.4)}
+.hintbtn{border:none;background:none;color:var(--gold2);font-weight:800;font-size:14px;text-decoration:underline;text-underline-offset:3px;margin-top:4px}
+.hint{margin:10px auto 0;max-width:560px;background:rgba(201,151,58,.14);border:1px solid rgba(228,191,108,.35);border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.45}
+.hint b{color:var(--gold2);letter-spacing:.02em}
+.controls{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px}
+.mic{width:104px;height:104px;border-radius:50%;border:none;background:radial-gradient(circle at 35% 30%,#E4BF6C,#C9973A 60%,#8A6414);color:var(--navy);font-size:40px;box-shadow:0 14px 40px rgba(201,151,58,.45);transition:transform .12s}
+.mic:active{transform:scale(.95)}
+.mic.rec{background:radial-gradient(circle at 35% 30%,#FF8A80,#F25C54 60%,#A3261F);color:#fff;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(242,92,84,.6)}50%{box-shadow:0 0 0 22px rgba(242,92,84,0)}}
+.round{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:16px;padding:13px 18px;font-weight:800;font-size:15.5px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2)}
+.round.say{background:#fff;color:var(--navy);border-color:#fff}
+.round.next{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.round:disabled{opacity:.4;cursor:default}
+.miclabel{font-size:13px;color:var(--lav);font-weight:700;margin-top:10px;min-height:18px}
+.live{font-size:15px;color:#fff;opacity:.85;min-height:22px;margin-top:6px;font-style:italic}
+.verdict{margin:18px auto 0;max-width:560px;border-radius:20px;padding:14px 16px;animation:pop .4s cubic-bezier(.2,.8,.2,1.4)}
+.verdict.ok{background:rgba(52,194,122,.16);border:1.5px solid rgba(52,194,122,.6)}
+.verdict.bad{background:rgba(242,92,84,.16);border:1.5px solid rgba(242,92,84,.6)}
+.verdict .big{font-size:28px;font-weight:800}
+.meter{height:10px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:10px 0 6px}
+.meter i{display:block;height:100%;border-radius:9px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.heard{font-size:14px;color:var(--lav)}
+.judge{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.judge button{border:none;border-radius:12px;padding:10px 14px;font-weight:800}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.end{text-align:center;padding:30px 10px}
+.end .em{font-size:110px;line-height:1;display:inline-block}
+.end.lose .em{animation:wobble 1s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(12deg) scale(1.12)}}
+.end h2{font-size:clamp(32px,7vw,56px);margin:10px 0 6px;color:var(--cream)}
+.end p{color:var(--lav);font-size:17px}
+.fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.fx i{position:absolute;top:-40px;font-style:normal;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(var(--r))}}
+.phr{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;margin-bottom:12px}
+.phr .t{font-size:clamp(19px,3.2vw,24px);font-weight:800;color:var(--cream);line-height:1.35}
+.phr .n{font-size:13.5px;color:var(--gold2);font-weight:700;margin-top:6px}
+.phr .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.phr .row .round{padding:10px 14px;font-size:14px;border-radius:14px}
+.phr .res{margin-top:10px;font-size:14px}
+.note{font-size:12.5px;color:#9C97CF;margin-top:22px;line-height:1.5}
+.back{border:none;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 12px;font-weight:800}
+@media (max-width:520px){.mic{width:92px;height:92px;font-size:34px}.round{padding:12px 14px;font-size:14.5px}.lives{font-size:22px}.lives span{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<script>
+const DATA = {"levels": [{"id": "a1", "name": "A1", "title": "Warm-up", "emoji": "🙂", "pass": 0.7, "items": [{"w": "water", "hint": "WAH-der", "tip": "In American English a t between vowels sounds like a quick d."}, {"w": "three", "hint": "THREE", "tip": "Tongue between your teeth. Not \"tree\"!"}, {"w": "world", "hint": "WURLD", "tip": "One syllable. Let the r and the l melt together."}, {"w": "girl", "hint": "GURL", "tip": "One syllable, a strong American r."}, {"w": "vegetable", "hint": "VEJ-tuh-bul", "tip": "Three syllables, not ve-ge-ta-ble."}, {"w": "comfortable", "hint": "KUMF-ter-bul", "tip": "Three syllables. The \"or\" almost disappears."}, {"w": "chocolate", "hint": "CHAWK-lit", "tip": "Two syllables, not cho-co-late."}, {"w": "thirty", "hint": "THUR-dee", "tip": "th + American r, and the t becomes a soft d."}]}, {"id": "a2", "name": "A2", "title": "Silent letters", "emoji": "🤫", "pass": 0.7, "items": [{"w": "Wednesday", "hint": "WENZ-day", "tip": "The first d is silent."}, {"w": "February", "hint": "FEB-roo-air-ee", "tip": "Many Americans say FEB-yoo-air-ee. Both are fine."}, {"w": "island", "hint": "EYE-lund", "tip": "The s is silent."}, {"w": "receipt", "hint": "rih-SEET", "tip": "The p is silent."}, {"w": "salmon", "hint": "SAM-un", "tip": "The l is silent."}, {"w": "clothes", "hint": "KLOHZ", "tip": "One syllable, it sounds like \"close\"."}, {"w": "sixth", "hint": "SIKSTH", "tip": "k-s-th: three sounds in a row."}, {"w": "library", "hint": "LIE-brair-ee", "tip": "Don't skip the first r: li-BRAR-y."}]}, {"id": "b1", "name": "B1", "title": "Tongue traps", "emoji": "😬", "pass": 0.68, "items": [{"w": "squirrel", "hint": "SKWURL", "tip": "Americans say it in almost one syllable."}, {"w": "rural", "hint": "ROOR-ul", "tip": "Two r's close together. Go slowly first."}, {"w": "specific", "hint": "spuh-SIF-ik", "tip": "Not \"pacific\"! Stress on SIF."}, {"w": "thorough", "hint": "THUR-oh", "tip": "Two syllables. Not \"through\"."}, {"w": "schedule", "hint": "SKEJ-ool", "tip": "American: SKEJ. British: SHED."}, {"w": "temperature", "hint": "TEM-per-chur", "tip": "Three syllables, the a disappears."}, {"w": "phenomenon", "hint": "fuh-NAH-muh-nahn", "tip": "Stress on NAH."}, {"w": "entrepreneur", "hint": "ahn-truh-pruh-NUR", "tip": "Stress at the very end: NUR."}]}, {"id": "b2", "name": "B2", "title": "Spelling liars", "emoji": "🤥", "pass": 0.65, "items": [{"w": "colonel", "hint": "KER-nul", "tip": "Spelled colonel, said \"kernel\". English is wild."}, {"w": "Worcestershire", "hint": "WUSS-ter-sheer", "tip": "Three syllables. Half the letters are silent."}, {"w": "quinoa", "hint": "KEEN-wah", "tip": "Not kwi-NO-a!"}, {"w": "epitome", "hint": "ih-PIT-uh-mee", "tip": "Four syllables, not EPI-tome."}, {"w": "hyperbole", "hint": "hy-PER-buh-lee", "tip": "Four syllables, not hyper-bowl."}, {"w": "mischievous", "hint": "MIS-chuh-vus", "tip": "Three syllables. Not mis-CHEE-vee-us."}, {"w": "anemone", "hint": "uh-NEM-uh-nee", "tip": "Think Finding Nemo: a-NEM-o-nee."}, {"w": "onomatopoeia", "hint": "ah-nuh-mah-tuh-PEE-uh", "tip": "Stress on PEE. Words like boom and buzz."}]}, {"id": "c1", "name": "C1", "title": "Mouthful", "emoji": "🥵", "pass": 0.62, "items": [{"w": "Massachusetts", "hint": "mass-uh-CHOO-sits", "tip": "Stress on CHOO."}, {"w": "otorhinolaryngologist", "say": "oh toe rye no lair in gol uh jist", "hint": "oh-toe-rye-no-lair-in-GAH-luh-jist", "tip": "An ear, nose and throat doctor. Chunk it!"}, {"w": "sesquipedalian", "hint": "ses-kwi-puh-DAY-lee-un", "tip": "It means \"using long words\". Ironic."}, {"w": "conscientiousness", "hint": "kahn-shee-EN-shus-ness", "tip": "Stress on EN. The \"sci\" sounds like \"shee\"."}, {"w": "idiosyncratic", "hint": "id-ee-oh-sin-KRAT-ik", "tip": "Stress on KRAT."}, {"w": "unequivocally", "hint": "un-ih-KWIV-uh-kuh-lee", "tip": "Stress on KWIV."}, {"w": "deteriorate", "hint": "dih-TEER-ee-uh-rate", "tip": "Five syllables. Don't say de-te-ri-rate."}, {"w": "particularly", "hint": "per-TIK-yuh-ler-lee", "tip": "The r-l-r-l is the trap. Slow down."}]}, {"id": "c2", "name": "C2", "title": "Legend", "emoji": "🔥", "pass": 0.55, "items": [{"w": "supercalifragilisticexpialidocious", "say": "super cali fragilistic expi ali docious", "hint": "SOO-per-KAL-ih-FRAJ-ih-LIS-tik-EKS-pee-AL-ih-DOH-shus", "tip": "From Mary Poppins. Say it in four chunks."}, {"w": "antidisestablishmentarianism", "hint": "AN-tee-dis-ih-STAB-lish-men-TAIR-ee-uh-niz-um", "tip": "anti + dis + establishment + arian + ism."}, {"w": "floccinaucinihilipilification", "hint": "FLOK-si-NAW-si-NY-hil-ih-PIL-ih-fih-KAY-shun", "tip": "It means \"thinking something is worthless\"."}, {"w": "pneumonoultramicroscopicsilicovolcanoconiosis", "say": "new mo no ultra microscopic silico volcano coni osis", "hint": "NOO-muh-noh-UL-truh-MY-kruh-SKOP-ik-SIL-ih-koh-vol-KAY-noh-KOH-nee-OH-sis", "tip": "The longest word in English dictionaries. The p is silent!"}, {"w": "hippopotomonstrosesquippedaliophobia", "say": "hippo potto monstro sesquip eh dally oh phobia", "hint": "HIP-oh-POT-oh-MON-stroh-SES-kwi-peh-DAH-lee-oh-FOH-bee-uh", "tip": "The fear of long words. Cruel."}, {"w": "honorificabilitudinitatibus", "hint": "ON-er-if-ih-KAY-bil-ih-TOO-dih-nih-TAY-tih-bus", "tip": "Shakespeare used it. The h is silent."}, {"w": "incomprehensibilities", "hint": "in-kom-pree-HEN-suh-BIL-ih-teez", "tip": "Two stresses: HEN and BIL."}, {"w": "uncharacteristically", "hint": "un-kair-ik-ter-IS-tik-lee", "tip": "Stress on IS. Don't drop the middle."}]}, {"id": "boss", "name": "BOSS", "title": "Tongue twisters", "emoji": "👹", "pass": 0.6, "items": [{"w": "She sells seashells by the seashore.", "hint": "s / sh / s / sh", "tip": "Switch cleanly between s and sh."}, {"w": "Peter Piper picked a peck of pickled peppers.", "hint": "P! P! P!", "tip": "Strong puffs of air on every p."}, {"w": "Unique New York, unique New York, you know you need unique New York.", "hint": "yoo-NEEK noo-YORK", "tip": "Keep the rhythm, don't rush."}, {"w": "How much wood would a woodchuck chuck if a woodchuck could chuck wood?", "hint": "w / ch", "tip": "Round your lips for every w."}, {"w": "I saw Susie sitting in a shoeshine shop.", "hint": "s / sh", "tip": "Smile for s, push lips forward for sh."}, {"w": "Six slippery snails slid slowly seaward.", "hint": "sl / sn / s", "tip": "Hiss through the whole sentence."}, {"w": "Irish wristwatch, Swiss wristwatch.", "hint": "RIST-wotch", "tip": "Probably the hardest one. Slow first."}, {"w": "The sixth sick sheikh's sixth sheep's sick.", "hint": "siksth sik sheeks", "tip": "Officially one of the hardest twisters in English."}]}], "shadow": [{"id": "s1", "name": "Everyday", "emoji": "☕", "items": [{"w": "Hey, what's up? How's it going?", "note": "what's up = wassup"}, {"w": "I'm gonna grab a coffee. Do you want one?", "note": "gonna = going to"}, {"w": "Can I get a medium latte, please?", "note": "latte = LAH-tay"}, {"w": "Sorry, I didn't catch that. Could you say it again?", "note": "didn't catch = didn' catch"}, {"w": "Let's hang out this weekend.", "note": "hang out = hang-out, linked"}, {"w": "I have no idea what you're talking about.", "note": "what you're = wha-cher"}]}, {"id": "s2", "name": "Fast and real", "emoji": "⚡", "items": [{"w": "What do you want to do tonight?", "note": "Fast: Whaddaya wanna do tonight?"}, {"w": "I've got to go, but I'll catch you later.", "note": "got to = gotta"}, {"w": "Did you see that? It was insane!", "note": "Did you = Didja"}, {"w": "It's not a big deal, don't worry about it.", "note": "about it = abou-dit"}, {"w": "I'm kind of tired, so I'm going to call it a night.", "note": "kind of = kinda, going to = gonna"}, {"w": "You should have told me earlier!", "note": "should have = should've / shoulda"}]}, {"id": "s3", "name": "IELTS Speaking", "emoji": "🎤", "items": [{"w": "To be honest, I've never really thought about it before.", "note": "To be honest = tuh-bee-ON-ist"}, {"w": "It depends on the situation, but generally speaking, I'd say yes.", "note": "depends on = dih-PEN-zon"}, {"w": "That's a tough question, but I think technology has made our lives easier.", "note": "tough question = tuf-KWES-chun"}, {"w": "Back when I was a kid, I used to spend hours reading comic books.", "note": "used to = yoos-tuh"}, {"w": "If I had the chance, I'd definitely travel around South America.", "note": "I'd definitely = aid-DEF-in-it-lee"}, {"w": "On the one hand it's convenient, but on the other hand it can be pretty expensive.", "note": "pretty = PRID-ee"}]}]};
+const $app = document.getElementById("app");
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem("ielts8-pron-" + k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("ielts8-pron-" + k, JSON.stringify(v)); } catch (e) {} } };
+const S = { mode: "challenge", voice: store.get("voice", "f"), screen: "home" };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+// ---------- sound ----------
+let actx;
+function beep(kind) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind === "win" ? [523, 659, 784, 1047] : kind === "ok" ? [660, 990] : [220, 160];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === "bad" ? "sawtooth" : "triangle"; o.frequency.value = f;
+      const t = actx.currentTime + i * (kind === "bad" ? 0.18 : 0.11);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + 0.3);
+    });
+  } catch (e) {}
+}
+function rain(chars, n = 60) {
+  const fx = document.getElementById("fx"); fx.innerHTML = "";
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement("i");
+    el.textContent = chars[i % chars.length];
+    el.style.left = Math.random() * 100 + "%"; el.style.fontSize = 18 + Math.random() * 26 + "px";
+    el.style.animationDuration = 2 + Math.random() * 2.5 + "s"; el.style.animationDelay = Math.random() * 0.8 + "s";
+    el.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+    fx.appendChild(el);
+  }
+  setTimeout(() => { fx.innerHTML = ""; }, 5500);
+}
+
+// ---------- audio ----------
+let player = new Audio();
+function say(id, rate = 1) {
+  player.pause(); player = new Audio(`pronounce/${id}-${S.voice}.mp3`); player.playbackRate = rate; player.play().catch(() => {});
+}
+
+// ---------- matching ----------
+const letters = (s) => s.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+function lev(a, b) {
+  const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+  return prev[n];
+}
+const sim = (target, heard) => { const a = letters(target), b = letters(heard); if (!a || !b) return 0; return Math.max(0, 1 - lev(a, b) / Math.max(a.length, b.length)); };
+
+// ---------- recorder + recognition ----------
+const R = { rec: null, chunks: [], url: null, recog: null, heard: [], live: "", on: false, t0: 0 };
+async function startRec(onLive) {
+  R.heard = []; R.live = ""; R.chunks = []; if (R.url) URL.revokeObjectURL(R.url); R.url = null;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    R.stream = stream; R.rec = new MediaRecorder(stream); R.rec.ondataavailable = (e) => R.chunks.push(e.data);
+    R.rec.start();
+  } catch (e) { R.rec = null; }
+  if (SR) {
+    try {
+      const r = new SR(); r.lang = "en-US"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 5;
+      r.onresult = (ev) => {
+        let live = "";
+        for (let i = 0; i < ev.results.length; i++) {
+          const res = ev.results[i];
+          live += res[0].transcript;
+          if (res.isFinal) for (let j = 0; j < res.length; j++) R.heard.push(res[j].transcript);
+        }
+        R.live = live; onLive && onLive(live);
+      };
+      r.onerror = () => {}; r.start(); R.recog = r;
+    } catch (e) { R.recog = null; }
+  }
+  R.on = true; R.t0 = Date.now();
+}
+function stopRec() {
+  return new Promise((resolve) => {
+    R.on = false;
+    const finish = () => {
+      if (R.stream) R.stream.getTracks().forEach((t) => t.stop());
+      // live text counts too: the recogniser sometimes ends before marking it final
+      if (R.live) R.heard.push(R.live);
+      resolve();
+    };
+    let pending = 0;
+    const done = () => { if (--pending <= 0) finish(); };
+    if (R.rec && R.rec.state !== "inactive") { pending++; R.rec.onstop = () => { R.url = URL.createObjectURL(new Blob(R.chunks, { type: R.rec.mimeType })); done(); }; R.rec.stop(); }
+    if (R.recog) { pending++; let ended = false; R.recog.onend = () => { if (!ended) { ended = true; done(); } }; try { R.recog.stop(); } catch (e) { done(); } setTimeout(() => { if (!ended) { ended = true; done(); } }, 1500); }
+    if (!pending) finish();
+  });
+}
+function bestMatch(target) {
+  let best = { score: 0, text: R.heard[0] || "" };
+  // whole utterance, each alternative, and every alternative joined (long words often come back in pieces)
+  const cands = [...R.heard, R.heard.join(" ")];
+  cands.forEach((t) => { const s = sim(target, t); if (s > best.score) best = { score: s, text: t }; });
+  return best;
+}
+function playMine() { if (R.url) { player.pause(); player = new Audio(R.url); player.play().catch(() => {}); } }
+
+// ---------- screens ----------
+function home() {
+  S.screen = "home";
+  const bests = store.get("best", {});
+  $app.innerHTML = `
+    <div class="top"><span class="brand">IELTS<b>8</b></span><span class="spacer"></span>
+      <span style="font-size:13px;color:var(--lav);font-weight:700">Voice:</span>
+      <button class="pill" data-voice="f" aria-pressed="${S.voice === "f"}">🇺🇸 Ava</button>
+      <button class="pill" data-voice="m" aria-pressed="${S.voice === "m"}">🇺🇸 Mike</button></div>
+    <h1>${S.mode === "challenge" ? "Pronunciation <i>Challenge</i> 🍋" : "Shadowing <i>Practice</i> 🎧"}</h1>
+    <p class="sub">${S.mode === "challenge"
+      ? "Say the word like an American. Record yourself, then hear how a native speaker says it. Three mistakes and you eat a lemon."
+      : "Listen to an American speaker, then copy the sound, rhythm and speed. Record yourself and see how close you are."}</p>
+    <div class="top" role="tablist">
+      <button class="pill" data-mode="challenge" aria-pressed="${S.mode === "challenge"}">🍋 Challenge</button>
+      <button class="pill" data-mode="shadow" aria-pressed="${S.mode === "shadow"}">🎧 Shadowing</button>
+    </div>
+    <div class="grid">${(S.mode === "challenge" ? DATA.levels : DATA.shadow).map((L) => `
+      <button class="lv ${L.id === "boss" ? "boss" : ""}" data-level="${L.id}">
+        ${bests[L.id] != null ? `<span class="best">Best ${bests[L.id]}/${L.items.length}</span>` : ""}
+        <span class="em">${L.emoji}</span><span class="nm">${L.name}</span><span class="tt">${L.title || L.items.length + " phrases"}</span>
+        <span class="ex">${esc(L.items[0].w)}${L.items[1] ? " · " + esc(L.items[1].w) : ""}</span>
+      </button>`).join("")}</div>
+    <p class="note">${SR ? "The AI listens to you in American English and scores how close you are." : "Automatic scoring works in Chrome. In this browser you judge yourself with ✅ and ❌."} Use headphones for the best result. Your recordings stay on this device.</p>`;
+  $app.querySelectorAll("[data-voice]").forEach((b) => b.onclick = () => { S.voice = b.dataset.voice; store.set("voice", S.voice); home(); });
+  $app.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { S.mode = b.dataset.mode; home(); });
+  $app.querySelectorAll("[data-level]").forEach((b) => b.onclick = () => S.mode === "challenge" ? startGame(b.dataset.level) : shadow(b.dataset.level));
+}
+
+// ---------- challenge ----------
+let G;
+function startGame(id) {
+  const L = DATA.levels.find((x) => x.id === id);
+  G = { L, i: 0, lemons: 0, score: 0, state: "ready", hint: false, result: null };
+  round();
+}
+function fontFor(w) { const n = w.length; return n > 60 ? "clamp(22px,4.5vw,34px)" : n > 30 ? "clamp(24px,5.2vw,44px)" : n > 14 ? "clamp(30px,7vw,60px)" : "clamp(44px,11vw,96px)"; }
+function round() {
+  S.screen = "game";
+  const { L, i } = G, it = L.items[i];
+  const r = G.result;
+  $app.innerHTML = `
+    <div class="hud"><button class="back" id="exit">← Levels</button>
+      <span class="pill" style="border-color:var(--gold2)">${L.emoji} ${L.name} · ${esc(L.title)}</span>
+      <span class="spacer"></span>
+      <div class="lives" aria-label="${G.lemons} of 3 lemons">${[0, 1, 2].map((k) => `<span class="${k < G.lemons ? "hit" : ""}">${k < G.lemons ? "🍋" : "⚪"}</span>`).join("")}</div></div>
+    <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:var(--lav)"><span>Word ${i + 1} / ${L.items.length}</span><span>Score ${G.score}</span></div>
+    <div class="bar"><i style="width:${(i / L.items.length) * 100}%"></i></div>
+    <div class="stage">
+      <div style="font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--gold2)">SAY IT LIKE AN AMERICAN</div>
+      <div class="word" style="font-size:${fontFor(it.w)}">${esc(it.w)}</div>
+      ${G.hint ? `<div class="hint">🇺🇸 <b>${esc(it.hint)}</b><br>${esc(it.tip)}</div>` : `<button class="hintbtn" id="hint">Need a hint?</button>`}
+      <div class="controls">
+        <button class="round say" id="say" ${G.state === "ready" ? "disabled" : ""}>🔊 Say it</button>
+        <button class="mic ${G.state === "rec" ? "rec" : ""}" id="mic" aria-label="${G.state === "rec" ? "Stop recording" : "Record"}">${G.state === "rec" ? "■" : "🎙️"}</button>
+        <button class="round" id="mine" ${R.url && G.state === "done" ? "" : "disabled"}>▶ Me</button>
+      </div>
+      <div class="miclabel" id="ml">${G.state === "rec" ? "Listening… tap to stop" : G.state === "ready" ? "Tap the mic and say it" : ""}</div>
+      <div class="live" id="live"></div>
+      ${r ? `<div class="verdict ${r.ok ? "ok" : "bad"}">
+        <div class="big">${r.ok ? "✅ Nailed it!" : "🍋 Lemon!"}</div>
+        ${r.auto ? `<div class="meter"><i style="width:${Math.round(r.score * 100)}%;background:${r.ok ? "var(--ok)" : "var(--bad)"}"></i></div>
+        <div class="heard">${Math.round(r.score * 100)}% match · AI heard: “${esc(r.text || "nothing")}”</div>` : ""}
+        ${r.ok ? "" : `<div class="heard" style="margin-top:6px">Press 🔊 to hear how an American says it.</div>`}
+      </div>
+      <div class="judge">
+        ${r.auto ? `<button id="flip" style="background:rgba(255,255,255,.1);color:#fff">${r.ok ? "Hmm, not really ❌" : "I actually nailed it ✅"}</button>` : ""}
+        <button id="next" class="round next">${i + 1 < L.items.length ? "Next word →" : "See result →"}</button>
+      </div>` : ""}
+      ${G.state === "judge" ? `<div class="judge"><div style="width:100%;font-weight:800">How did you do?</div>
+        <button id="jok" style="background:var(--ok);color:#06331C">✅ Nailed it</button><button id="jbad" style="background:var(--bad);color:#fff">❌ Lemon</button></div>` : ""}
+    </div>`;
+  document.getElementById("exit").onclick = home;
+  const h = document.getElementById("hint"); if (h) h.onclick = () => { G.hint = true; round(); };
+  document.getElementById("say").onclick = () => say(`${L.id}-${i}`);
+  document.getElementById("mine").onclick = playMine;
+  document.getElementById("mic").onclick = micTap;
+  const nx = document.getElementById("next"); if (nx) nx.onclick = nextWord;
+  const fl = document.getElementById("flip"); if (fl) fl.onclick = () => applyVerdict(!G.result.ok, G.result, true);
+  const jo = document.getElementById("jok"); if (jo) jo.onclick = () => applyVerdict(true, { auto: false });
+  const jb = document.getElementById("jbad"); if (jb) jb.onclick = () => applyVerdict(false, { auto: false });
+}
+async function micTap() {
+  if (G.state === "rec") {
+    document.getElementById("ml").textContent = "Checking…";
+    await stopRec();
+    const it = G.L.items[G.i];
+    if (SR && R.heard.length) {
+      const m = bestMatch(it.w);
+      applyVerdict(m.score >= G.L.pass, { auto: true, score: m.score, text: m.text });
+    } else if (SR) {
+      applyVerdict(false, { auto: true, score: 0, text: "" });
+    } else { G.state = "judge"; round(); }
+    return;
+  }
+  if (G.result) return;
+  G.state = "rec"; player.pause(); round();
+  await startRec((t) => { const el = document.getElementById("live"); if (el) el.textContent = t; });
+}
+function applyVerdict(ok, info, flipped) {
+  const was = G.result;
+  if (flipped && was) { if (was.ok) G.score--; else G.lemons--; }
+  G.result = { ...info, ok }; G.state = "done";
+  if (ok) { G.score++; beep("ok"); rain(["✨", "⭐"], 18); } else { G.lemons++; beep("bad"); }
+  round();
+  if (!ok) say(`${G.L.id}-${G.i}`);
+  if (G.lemons >= 3) setTimeout(() => end(false), 1600);
+}
+function nextWord() {
+  if (G.lemons >= 3) return end(false);
+  if (G.i + 1 >= G.L.items.length) return end(true);
+  G.i++; G.state = "ready"; G.hint = false; G.result = null; if (R.url) { URL.revokeObjectURL(R.url); R.url = null; } round();
+}
+function end(win) {
+  S.screen = "end";
+  const bests = store.get("best", {}); if (win && (bests[G.L.id] ?? -1) < G.score) { bests[G.L.id] = G.score; store.set("best", bests); }
+  if (win) { beep("win"); rain(["🎉", "👑", "✨", "⭐"], 80); } else { beep("bad"); rain(["🍋"], 50); }
+  $app.innerHTML = `<div class="end ${win ? "win" : "lose"}">
+    <div class="em">${win ? "👑" : "🍋"}</div>
+    <h2>${win ? `${G.L.name} cleared!` : "You lose!"}</h2>
+    <p>${win ? `You said ${G.score} of ${G.L.items.length} like an American. ${G.L.id === "c2" || G.L.id === "boss" ? "Absolute legend." : "Ready for the next level?"}` : "Three lemons. A promise is a promise: time to eat the lemon! 🍋"}</p>
+    <div class="controls"><button class="round next" id="again">↻ Play again</button><button class="round" id="levels">Choose a level</button></div></div>`;
+  document.getElementById("again").onclick = () => startGame(G.L.id);
+  document.getElementById("levels").onclick = home;
+}
+
+// ---------- shadowing ----------
+function shadow(id) {
+  S.screen = "shadow";
+  const L = DATA.shadow.find((x) => x.id === id);
+  $app.innerHTML = `
+    <div class="hud"><button class="back" id="exit">← Back</button><span class="pill" style="border-color:var(--gold2)">${L.emoji} ${esc(L.name)}</span></div>
+    <p class="sub" style="margin-top:6px">1. Listen. 2. Press 🎙 and say it at the same speed, with the same rhythm. 3. Compare with ▶ Me.</p>
+    ${L.items.map((it, k) => `<div class="phr" data-k="${k}">
+      <div class="t">${esc(it.w)}</div><div class="n">🇺🇸 ${esc(it.note)}</div>
+      <div class="row"><button class="round say" data-act="play">🔊 Listen</button><button class="round" data-act="slow">🐢 Slow</button>
+      <button class="round" data-act="rec">🎙 Shadow</button><button class="round" data-act="mine" disabled>▶ Me</button></div>
+      <div class="res"></div></div>`).join("")}`;
+  document.getElementById("exit").onclick = home;
+  $app.querySelectorAll(".phr").forEach((card) => {
+    const k = +card.dataset.k, it = L.items[k], res = card.querySelector(".res");
+    const btn = (a) => card.querySelector(`[data-act="${a}"]`);
+    btn("play").onclick = () => say(`${L.id}-${k}`);
+    btn("slow").onclick = () => say(`${L.id}-${k}`, 0.75);
+    btn("mine").onclick = playMine;
+    btn("rec").onclick = async () => {
+      const b = btn("rec");
+      if (R.on) {
+        b.textContent = "…"; await stopRec(); b.textContent = "🎙 Shadow";
+        btn("mine").disabled = !R.url;
+        if (SR && R.heard.length) {
+          const m = bestMatch(it.w), p = Math.round(m.score * 100);
+          const msg = p >= 85 ? "🔥 Native vibes!" : p >= 70 ? "👍 Very close" : p >= 50 ? "🙂 Getting there" : "🍋 Try again";
+          res.innerHTML = `<b>${msg} · ${p}%</b><div class="meter"><i style="width:${p}%;background:${p >= 70 ? "var(--ok)" : "var(--gold2)"}"></i></div><span class="heard">AI heard: “${esc(m.text)}”</span>`;
+          if (p >= 85) { beep("ok"); rain(["✨", "⭐"], 14); }
+        } else res.innerHTML = SR ? "<b>🤔 I didn't catch that. Try again, a bit louder.</b>" : "<b>Listen to yourself with ▶ Me and compare.</b>";
+        return;
+      }
+      $app.querySelectorAll('[data-act="rec"]').forEach((x) => { x.textContent = "🎙 Shadow"; });
+      b.textContent = "■ Stop"; res.innerHTML = '<span class="heard">Listening…</span>'; player.pause();
+      await startRec((t) => { res.innerHTML = `<span class="heard">${esc(t)}</span>`; });
+    };
+  });
+}
+
+home();
+</script>
+</body>
+</html>
