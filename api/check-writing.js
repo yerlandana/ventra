@@ -55,17 +55,58 @@ async function allowedEmail(idToken) {
   return status === "revoked" ? null : email;
 }
 
+// Daily limit on AI checks per student (must match the `usage` rule in firestore.rules).
+// The counter is written with the student's own sign-in; the Firestore rule only lets it go up by one
+// and caps it, so the server refuses the check when the write is refused. Days are counted in UTC.
+const DAILY_LIMIT = 3;
+async function countCheck(email, idToken) {
+  const url = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents/usage/${encodeURIComponent(email)}`;
+  const headers = { Authorization: `Bearer ${idToken}`, "Content-Type": "application/json" };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const day = Math.floor(Date.now() / 86400000);
+    const cur = await fetch(url, { headers });
+    let count = 1, precondition = "currentDocument.exists=false";
+    if (cur.ok) {
+      const doc = await cur.json();
+      const oldDay = Number(doc.fields?.day?.integerValue), oldCount = Number(doc.fields?.count?.integerValue || 0);
+      count = oldDay === day ? oldCount + 1 : 1;
+      precondition = `currentDocument.updateTime=${encodeURIComponent(doc.updateTime)}`;
+    } else if (cur.status !== 404) {
+      return { ok: false, status: 503 };
+    }
+    if (count > DAILY_LIMIT) return { ok: false, status: 429 };
+    const res = await fetch(`${url}?updateMask.fieldPaths=day&updateMask.fieldPaths=count&${precondition}`, {
+      method: "PATCH", headers,
+      body: JSON.stringify({ fields: { day: { integerValue: String(day) }, count: { integerValue: String(count) } } }),
+    });
+    if (res.ok) return { ok: true, left: DAILY_LIMIT - count };
+    // 400/409: someone else changed the counter in between (two checks at once). Read it again once.
+    if (res.status !== 400 && res.status !== 409) return { ok: false, status: res.status === 403 ? 429 : 503 };
+  }
+  return { ok: false, status: 503 };
+}
+
 const halfBand = (b) => Math.min(9, Math.max(1, Math.round(Number(b) * 2) / 2));
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error:"POST only" });
   const idToken = (req.headers.authorization || "").replace(/^Bearer /, "");
-  if (!idToken || !(await allowedEmail(idToken))) return res.status(401).json({ error:"Not allowed" });
+  const email = idToken ? await allowedEmail(idToken) : null;
+  if (!email) return res.status(401).json({ error:"Not allowed" });
 
   const { type, prompt, text, skeleton } = req.body || {};
   const criteria = CRITERIA[type];
   if (!criteria || typeof text !== "string" || !text.trim()) return res.status(400).json({ error:"Bad request" });
   if (text.length > MAX_TEXT || String(prompt || "").length > 3000 || String(skeleton || "").length > 4000) return res.status(413).json({ error:"Text is too long" });
+
+  if (email !== ADMIN_EMAIL) {
+    const quota = await countCheck(email, idToken);
+    if (!quota.ok) {
+      return quota.status === 429
+        ? res.status(429).json({ error:`Daily limit reached: ${DAILY_LIMIT} AI checks a day. Try again tomorrow` })
+        : res.status(503).json({ error:"The AI check is busy, try again in a minute" });
+    }
+  }
 
   const system = `You are an experienced IELTS examiner marking a student's ${type === "essay" ? "Writing" : "Speaking"} answer against the public IELTS band descriptors.
 Be honest and exact: do not inflate bands to encourage the student. Give each criterion a band in steps of 0.5, using these keys: ${criteria.map(([k,n]) => `${k} = ${n}`).join("; ")}.

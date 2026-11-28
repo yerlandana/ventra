@@ -9,11 +9,15 @@ import WorkbookPage from "./WorkbookPage";
 import DailyPage, { DailyStrip } from "./DailyPage";
 import WordGames from "./WordGames";
 import LoginScene from "./LoginScene";
-import MockHub, { MockStrip, LessonMocks } from "./MockHub";
+import MockHub, { MockStrip, LessonMocks, MockFrame } from "./MockHub";
 import { MOCKS } from "./mockTests";
 import RealEnglishPage, { CourseCatalog, RealEnglishReport } from "./RealEnglishPage";
 import EssayCheckerPage, { EssaysReport, EXAM_KEY } from "./EssayCheckerPage";
 import { LESSON_WORDS } from "./lessonWords";
+import { LESSON_EXTRAS } from "./lessonExtras";
+import { KahootStep, ResultsStep } from "./LessonWrapUp";
+import { GameBadge, GamePanel, Confetti, XpBurst, LevelUp, levelFor, totalPoints, streakOf, questsOf, seenLevel, setSeenLevel } from "./gamify";
+import { readLocal as readLocalMocks } from "./mockTests";
 import { LEVELS as WORKBOOK_LEVELS } from "./workbook";
 import { MC_DECK, MC_GAME, MC_READING, MC_SPEAKING, MC_PIE, MC_WRITING } from "./masterclass";
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
@@ -40,10 +44,8 @@ googleProvider.setCustomParameters({ prompt: "select_account" });
 
 const ADMIN_EMAIL = "dyerlanova@gmail.com";
 // Students who can log in directly (no DB entry needed) with every module unlocked.
-const FULL_ACCESS = {
-  "sabinabekbulat1@gmail.com": "Sabina",
-  "yedige.kurmanali@gmail.com": "Yedige",
-};
+// Empty: every student now comes from the roster the teacher manages in Admin.
+const FULL_ACCESS = {};
 const hasFullAccess = (email) => !!FULL_ACCESS[(email || "").trim().toLowerCase()];
 
 // ─── AUTH: verify a signed-in Google user and build their session ───
@@ -140,6 +142,14 @@ const FB = {
   },
   setRealEnglish: async (email, realEnglish) => {
     await setDoc(doc(db, "submissions", email), { realEnglish }, { merge: true });
+  },
+  // Kahoot challenge links per lesson (pasted by the teacher in the lesson's Kahoot step).
+  getKahootLinks: async () => {
+    const snap = await getDoc(doc(db, "config", "kahoots"));
+    return snap.exists() ? snap.data() : {};
+  },
+  setKahootLink: async (lessonId, url) => {
+    await setDoc(doc(db, "config", "kahoots"), { [lessonId]: url }, { merge: true });
   },
   // Modules — каждый урок хранится отдельно
   getModules: async () => {
@@ -2670,10 +2680,23 @@ const Icon = ({ name, size = 20 }) => (
 // The sidebar and top bar around every page except the full-screen test and assignment.
 function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrentLesson, children }) {
   const [pts, setPts] = useState(0);
+  const [streak, setStreak] = useState(() => streakOf({}));
+  const [levelUp, setLevelUp] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   useEffect(() => {
-    FB.getProgress(session.email).then(p => setPts(Object.entries(p||{}).filter(([k]) => k !== "__meta").reduce((s,[,v]) => s+(v.points||0), 0))).catch(() => {});
+    const load = () => FB.getProgress(session.email).then(p => {
+      const total = totalPoints(p);
+      setPts(total);
+      setStreak(streakOf(p));
+      // The level-up screen shows once per new level; the first visit only records the current level.
+      const n = levelFor(total).n, seen = seenLevel(session.email);
+      if (!seen) setSeenLevel(session.email, n);
+      else if (n > seen) { setSeenLevel(session.email, n); setLevelUp(true); }
+    }).catch(() => {});
+    load();
+    window.addEventListener("ielts8:progress", load);
+    return () => window.removeEventListener("ielts8:progress", load);
   }, [session.email, page]);
   const go = (p) => { setPage(p); setOpen(false); setQuery(""); window.scrollTo(0, 0); };
   const q = query.trim().toLowerCase();
@@ -2703,6 +2726,7 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
         {item("workbook","Writing Workbook","pen")}
         {item("discussion","Discussion American Style","mic")}
         {item("speaking","Speaking","mic")}
+        {item("pronounce","Pronunciation 🍋","mic")}
         {link("/skyielts-writing.html","Writing Bands","pen")}
         {item("essays","Essay Checker","check")}
         {item("psych","Mindset","leaf")}
@@ -2726,10 +2750,11 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
             )}
           </div>
           <div style={{ flex:1 }} />
-          <div className="lms-pts">{pts} pts</div>
+          <GameBadge points={pts} streak={streak} onClick={() => go("course")} />
           <div className="lms-avatar" title={session.name}>{(session.name||"?").trim().charAt(0).toUpperCase()}</div>
         </div>
         <div className="lms-content">{children}</div>
+        {levelUp && <LevelUp points={pts} onClose={() => setLevelUp(false)} />}
       </div>
     </div>
   );
@@ -2902,6 +2927,14 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                 </div>
               </div>
 
+              <div style={{ margin:"22px 0 0" }}>
+                {(() => {
+                  const today = new Date().toDateString();
+                  const mockToday = readLocalMocks(session.email).some(r => r.at && new Date(r.at).toDateString() === today);
+                  return <GamePanel points={totalPoints(myProgress)} streak={streakOf(myProgress)} quests={questsOf(myProgress, { mockToday })} onGo={(to) => setPage(to)} />;
+                })()}
+              </div>
+
               <div style={{ margin:"26px 0 0" }}>
                 {sectionHead("My Courses", viewAll("courses"))}
                 <CourseCatalog email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }}
@@ -2999,8 +3032,8 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                   <div style={{ fontWeight:800, fontSize:14, color:"#15225A", lineHeight:1.3 }}>{m.title}</div>
                   <div style={{ fontSize:11.5, color: complete?"#8A6414":"#5D5A8C", marginTop:2, fontWeight:600 }}>
                     {unlocked ? `${lessonsDone}/${m.lessons.length} Completed`
-                      : canUnlockHere ? "🔓 Открой mock-тестом предыдущего модуля"
-                      : "🔒 Заблокировано"}
+                      : canUnlockHere ? "🔓 Unlock it with the mock test of the previous module"
+                      : "🔒 Locked"}
                     {reflected ? ` · Mock Band ${fmtBand(reflections[m.id].band)}` : ""}
                   </div>
                 </div>
@@ -3464,7 +3497,10 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
   const [submission, setSubmission] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [activeStep, setActiveStep] = useState(null);
+  const [kahootLinks, setKahootLinks] = useState({});
   const finishing = useRef(false);
+
+  useEffect(() => { FB.getKahootLinks().then(setKahootLinks).catch(() => {}); }, []);
 
   useEffect(() => {
     setLoaded(false); setActiveStep(null); finishing.current = false;
@@ -3488,17 +3524,21 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
     { key:"test", label:"Test", done:!!stepsDone.test || lp.quizScore != null },
     hasAssignment && { key:"assignment", label:"Assignment", done:assignmentDone(lesson, lp, submission) },
     LESSON_WORDS[lesson.id] && { key:"words", label:"Words", done:!!stepsDone.words, optional:true },
+    LESSON_EXTRAS[lesson.id] && { key:"kahoot", label:"Kahoot", done:!!stepsDone.kahoot, optional:true },
+    { key:"results", label:"Results", done:false, optional:true },
   ].filter(Boolean);
   // The Words step is optional, so it never holds back the lesson or the next module.
   const firstOpen = steps.findIndex(s => !s.done && !s.optional);
   const free = isAdmin || !!lp.quizDone;
   // Optional steps (Words) are open to everyone from the start.
   const isLocked = (i) => !free && !steps[i].optional && firstOpen !== -1 && i > firstOpen;
-  const current = activeStep || (firstOpen === -1 ? steps[0].key : steps[firstOpen].key);
+  // A finished lesson opens on its Results summary.
+  const current = activeStep || (firstOpen === -1 ? "results" : steps[firstOpen].key);
   const currentIdx = steps.findIndex(s => s.key === current);
   const allStepsDone = firstOpen === -1;
 
   const [openToast, setOpenToast] = useState("");
+  const [party, setParty] = useState(null); // { gain, big } while confetti plays
   const toast = (t) => { setOpenToast(t); setTimeout(() => setOpenToast(""), 2600); };
 
   // Finishing every step completes the lesson, which is what unlocks the next module.
@@ -3521,9 +3561,12 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
   const submitStep = async (key, data, gain) => {
     try {
       const updated = await saveStep(session.email, lesson.id, key, { ...data, at:new Date().toISOString() }, gain);
+      const finished = !!updated?.quizDone && !lp.quizDone;
       setMyProgress(prev => ({ ...prev, [lesson.id]: updated }));
+      if (gain || finished) { setParty({ gain, big: finished, id: Date.now() }); setTimeout(() => setParty(null), 3800); }
+      window.dispatchEvent(new Event("ielts8:progress"));
       // Other steps move on to the next open one. The optional Words step stays put so the student sees the saved result.
-      setActiveStep(key === "words" ? "words" : null);
+      setActiveStep(key === "words" || key === "kahoot" ? key : null);
       toast(gain ? `Submitted · +${gain} pts` : "Submitted");
     } catch (e) { alert("Could not submit: " + e.message); }
   };
@@ -3633,14 +3676,14 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
       )}
 
       {/* steps */}
-      <div style={{ display:"grid", gridTemplateColumns:`repeat(${steps.length},minmax(0,1fr))`, gap:8, marginBottom:14 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(96px,1fr))", gap:8, marginBottom:14 }}>
         {steps.map((s,i) => {
           const locked = isLocked(i);
           const on = s.key === current;
           return (
             <button key={s.key} disabled={locked} aria-current={on ? "step" : undefined} onClick={() => setActiveStep(s.key)}
               style={{ padding:"10px 8px", borderRadius:14, border:`2px solid ${on?"#5F4FD9":"transparent"}`, background:s.done?"#E9F6EC":on?"#F1EFFC":"#F7F7FB", color:locked?"#A9A8BD":"#14123F", cursor:locked?"not-allowed":"pointer", fontWeight:700, fontSize:13, fontFamily:"inherit", minWidth:0 }}>
-              <span style={{ display:"block", fontSize:11.5, color:s.done?"#3F9C5B":locked?"#A9A8BD":"#5F4FD9", fontWeight:800 }}>{s.done?"✓ Submitted":locked?"🔒 Locked":s.optional?"Optional":`Step ${i+1}`}</span>
+              <span style={{ display:"block", fontSize:11.5, color:s.done?"#3F9C5B":locked?"#A9A8BD":"#5F4FD9", fontWeight:800 }}>{s.key==="results"?"Summary":s.done?"✓ Submitted":locked?"🔒 Locked":s.optional?"Optional":`Step ${i+1}`}</span>
               <span style={{ display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{s.label}</span>
             </button>
           );
@@ -3676,6 +3719,16 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
               onWorkbook={unit ? () => { try { sessionStorage.setItem("lms_workbook_open", `c|g-${unit.id}`); } catch (e) { /* opens the first unit instead */ } setPage("workbook"); } : null} />
           );
         })()}
+        {loaded && current==="kahoot" && LESSON_EXTRAS[lesson.id] && (
+          <KahootStep key={lesson.id} extra={LESSON_EXTRAS[lesson.id]} lessonN={lesson.n} isAdmin={isAdmin}
+            link={kahootLinks[lesson.id] || ""} saved={stepsDone.kahoot}
+            onSaveLink={async (url) => { await FB.setKahootLink(lesson.id, url); setKahootLinks(prev => ({ ...prev, [lesson.id]: url })); }}
+            onDone={() => submitStep("kahoot", {}, stepsDone.kahoot ? 0 : 10)} />
+        )}
+        {loaded && current==="results" && (
+          <ResultsStep lessonN={lesson.n} extra={LESSON_EXTRAS[lesson.id]} words={LESSON_WORDS[lesson.id]} steps={steps}
+            stepsDone={stepsDone} lp={lp} submission={submission} onOpenStep={(k) => { setActiveStep(k); window.scrollTo(0, 0); }} />
+        )}
         {loaded && current==="assignment" && hasAssignment && (() => {
           const hw = HOMEWORK[lesson.id];
           const sk = skeletonOf(lesson);
@@ -3771,6 +3824,8 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
         </>
       )}
 
+      {party && <Confetti key={party.id} big={party.big} />}
+      {party && party.gain > 0 && <XpBurst key={"x" + party.id} amount={party.gain} />}
       {openToast && (
         <div role="status" style={{ position:"fixed", bottom:22, left:"50%", transform:"translateX(-50%)", background:"#14123F", color:"white", padding:"11px 20px", borderRadius:999, fontWeight:700, fontSize:13.5, boxShadow:"0 12px 30px rgba(0,0,0,.3)", zIndex:300, whiteSpace:"nowrap" }}>{openToast}</div>
       )}
@@ -4373,6 +4428,7 @@ export default function App() {
     page === "dashboard" ? <Dashboard session={session} modules={modules} /> :
     page === "skeletons" ? <SkeletonsPage /> :
     page === "daily" ? <DailyPage /> :
+    page === "pronounce" ? <MockFrame m={{ title:"Pronunciation Challenge & Shadowing", href:"/pronunciation-challenge.html", time:"🇺🇸" }} onClose={() => setPage("course")} /> :
     page === "essays" ? <EssayCheckerPage key={session.email} email={session.email} store={{ load: () => FB.getEssays(session.email), save: (e) => FB.setEssays(session.email, e) }} check={requestAiCheck} Report={AiReport} skeletons={SKELETONS} /> :
     page === "realenglish" ? <RealEnglishPage key={session.email} email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }} /> :
     page === "mocks" ? <MockHub key={session.email} email={session.email} store={{ load: () => FB.getMocks(session.email), save: (m) => FB.setMocks(session.email, m) }} /> :
