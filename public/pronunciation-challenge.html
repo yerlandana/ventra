@@ -33,6 +33,12 @@ h1 i{color:var(--gold2);font-style:normal}
 .lives span{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.08)}
 .lives span.hit{background:rgba(255,225,77,.18);animation:drop .5s cubic-bezier(.2,.8,.2,1.4)}
 @keyframes drop{from{transform:translateY(-30px) scale(.4)}to{transform:none}}
+.slices{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;background:rgba(255,225,77,.14);border:1.5px solid rgba(255,225,77,.45);color:var(--lemon);border-radius:999px;padding:7px 14px}
+.slices b{font-size:20px}
+.eat{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,8,38,.82);text-align:center;padding:16px;animation:pop .35s cubic-bezier(.2,.8,.2,1.4);cursor:pointer}
+.eat .em{font-size:130px;line-height:1;animation:wobble 1s ease-in-out infinite}
+.eat h2{font-size:clamp(36px,8vw,72px);margin:12px 0 6px;color:var(--lemon);text-shadow:0 6px 0 #6b5a00}
+.eat p{color:var(--lav);font-size:18px;margin:0}
 .bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 18px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .4s}
 .stage{text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:26px 18px 22px;position:relative;overflow:hidden}
@@ -200,7 +206,7 @@ function home() {
       <button class="pill" data-voice="m" aria-pressed="${S.voice === "m"}">🇺🇸 Mike</button></div>
     <h1>${S.mode === "challenge" ? "Pronunciation <i>Challenge</i> 🍋" : "Shadowing <i>Practice</i> 🎧"}</h1>
     <p class="sub">${S.mode === "challenge"
-      ? "Say the word like an American. Record yourself, then hear how a native speaker says it. Three mistakes and you eat a lemon."
+      ? "Say the word like an American. Record yourself, then hear how a native speaker says it. Every word you get wrong = one lemon slice. 🍋"
       : "Listen to an American speaker, then copy the sound, rhythm and speed. Record yourself and see how close you are."}</p>
     <div class="top" role="tablist">
       <button class="pill" data-mode="challenge" aria-pressed="${S.mode === "challenge"}">🍋 Challenge</button>
@@ -234,7 +240,7 @@ function round() {
     <div class="hud"><button class="back" id="exit">← Levels</button>
       <span class="pill" style="border-color:var(--gold2)">${L.emoji} ${L.name} · ${esc(L.title)}</span>
       <span class="spacer"></span>
-      <div class="lives" aria-label="${G.lemons} of 3 lemons">${[0, 1, 2].map((k) => `<span class="${k < G.lemons ? "hit" : ""}">${k < G.lemons ? "🍋" : "⚪"}</span>`).join("")}</div></div>
+      <div class="slices" aria-label="${G.lemons} lemon slices eaten">🍋 Slices eaten: <b>${G.lemons}</b></div></div>
     <div style="display:flex;justify-content:space-between;font-weight:800;font-size:14px;color:var(--lav)"><span>Word ${i + 1} / ${L.items.length}</span><span>Score ${G.score}</span></div>
     <div class="bar"><i style="width:${(i / L.items.length) * 100}%"></i></div>
     <div class="stage">
@@ -249,7 +255,7 @@ function round() {
       <div class="miclabel" id="ml">${G.state === "rec" ? "Listening… tap to stop" : G.state === "ready" ? "Tap the mic and say it" : ""}</div>
       <div class="live" id="live"></div>
       ${r ? `<div class="verdict ${r.ok ? "ok" : "bad"}">
-        <div class="big">${r.ok ? "✅ Nailed it!" : "🍋 Lemon!"}</div>
+        <div class="big">${r.ok ? "✅ Nailed it!" : "🍋 Wrong! Eat a lemon slice!"}</div>
         ${r.auto ? `<div class="meter"><i style="width:${Math.round(r.score * 100)}%;background:${r.ok ? "var(--ok)" : "var(--bad)"}"></i></div>
         <div class="heard">${Math.round(r.score * 100)}% match · AI heard: “${esc(r.text || "nothing")}”</div>` : ""}
         ${r.ok ? "" : `<div class="heard" style="margin-top:6px">Press 🔊 to hear how an American says it.</div>`}
@@ -294,22 +300,31 @@ function applyVerdict(ok, info, flipped) {
   G.result = { ...info, ok }; G.state = "done";
   if (ok) { G.score++; beep("ok"); rain(["✨", "⭐"], 18); } else { G.lemons++; beep("bad"); }
   round();
-  if (!ok) say(`${G.L.id}-${G.i}`);
-  if (G.lemons >= 3) setTimeout(() => end(false), 1600);
+  if (!ok && !flipped) eatScreen();
+  else if (!ok) say(`${G.L.id}-${G.i}`);
+}
+// Full-screen moment for the camera: a wrong word means a lemon slice. Tap to continue and hear the right way.
+function eatScreen() {
+  const el = document.createElement("div");
+  el.className = "eat"; el.setAttribute("role", "alert");
+  el.innerHTML = `<div class="em">🍋</div><h2>EAT A LEMON SLICE!</h2><p>Slice number ${G.lemons}. Tap when you're done… then listen to the American.</p>`;
+  el.onclick = () => { el.remove(); say(`${G.L.id}-${G.i}`); };
+  document.body.appendChild(el);
+  rain(["🍋"], 24);
 }
 function nextWord() {
-  if (G.lemons >= 3) return end(false);
   if (G.i + 1 >= G.L.items.length) return end(true);
   G.i++; G.state = "ready"; G.hint = false; G.result = null; if (R.url) { URL.revokeObjectURL(R.url); R.url = null; } round();
 }
 function end(win) {
   S.screen = "end";
   const bests = store.get("best", {}); if (win && (bests[G.L.id] ?? -1) < G.score) { bests[G.L.id] = G.score; store.set("best", bests); }
-  if (win) { beep("win"); rain(["🎉", "👑", "✨", "⭐"], 80); } else { beep("bad"); rain(["🍋"], 50); }
-  $app.innerHTML = `<div class="end ${win ? "win" : "lose"}">
-    <div class="em">${win ? "👑" : "🍋"}</div>
-    <h2>${win ? `${G.L.name} cleared!` : "You lose!"}</h2>
-    <p>${win ? `You said ${G.score} of ${G.L.items.length} like an American. ${G.L.id === "c2" || G.L.id === "boss" ? "Absolute legend." : "Ready for the next level?"}` : "Three lemons. A promise is a promise: time to eat the lemon! 🍋"}</p>
+  const clean = G.lemons === 0;
+  if (clean) { beep("win"); rain(["🎉", "👑", "✨", "⭐"], 80); } else { beep(G.score >= G.lemons ? "win" : "bad"); rain(["🍋"], 20 + G.lemons * 6); }
+  $app.innerHTML = `<div class="end ${clean ? "win" : "lose"}">
+    <div class="em">${clean ? "👑" : "🍋"}</div>
+    <h2>${clean ? "Lemon-free! 👑" : `${G.lemons} lemon ${G.lemons === 1 ? "slice" : "slices"} eaten!`}</h2>
+    <p>You said <b>${G.score} of ${G.L.items.length}</b> words like an American${clean ? ` and didn't eat a single slice. ${G.L.id === "c2" || G.L.id === "boss" ? "Absolute legend." : "Try the next level!"}` : `. ${G.lemons >= G.L.items.length / 2 ? "That's a lot of lemon… 😖" : "Not bad at all!"} Can you beat it next time?`}</p>
     <div class="controls"><button class="round next" id="again">↻ Play again</button><button class="round" id="levels">Choose a level</button></div></div>`;
   document.getElementById("again").onclick = () => startGame(G.L.id);
   document.getElementById("levels").onclick = home;
