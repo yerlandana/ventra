@@ -2,14 +2,25 @@ rules_version = '2';
 
 // IELTS8 LMS: Firebase Storage security rules for lesson files.
 // Deploy: paste into Firebase Console → Storage → Rules → Publish.
+// Reading lesson files needs a place on the roster (Firestore students/{email}, not revoked).
+// The first time, the Console asks to let Storage read Firestore: allow it.
 service firebase.storage {
   match /b/{bucket}/o {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
     function isAdmin() {
-      return request.auth != null && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() == 'dyerlanova@gmail.com';
+      return verified() && request.auth.token.email.lower() == 'dyerlanova@gmail.com';
+    }
+    function rosterPath() {
+      return /databases/(default)/documents/students/$(request.auth.token.email.lower());
+    }
+    function isStudent() {
+      return verified() && firestore.exists(rosterPath())
+        && firestore.get(rosterPath()).data.get('status', 'active') != 'revoked';
     }
     match /lessons/{lessonId}/{fileName} {
-      allow read: if request.auth != null && request.auth.token.email_verified == true;
+      allow read: if isAdmin() || isStudent();
       // Teacher only, up to 2 GB per file.
       allow write: if isAdmin() && (request.resource == null || request.resource.size < 2 * 1024 * 1024 * 1024);
     }
