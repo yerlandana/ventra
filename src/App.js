@@ -16,6 +16,8 @@ import EssayCheckerPage, { EssaysReport, EXAM_KEY } from "./EssayCheckerPage";
 import { LESSON_WORDS } from "./lessonWords";
 import { LESSON_EXTRAS } from "./lessonExtras";
 import { KahootStep, ResultsStep } from "./LessonWrapUp";
+import { GameBadge, GamePanel, Confetti, XpBurst, LevelUp, levelFor, totalPoints, streakOf, questsOf, seenLevel, setSeenLevel } from "./gamify";
+import { readLocal as readLocalMocks } from "./mockTests";
 import { LEVELS as WORKBOOK_LEVELS } from "./workbook";
 import { MC_DECK, MC_GAME, MC_READING, MC_SPEAKING, MC_PIE, MC_WRITING } from "./masterclass";
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
@@ -2680,10 +2682,23 @@ const Icon = ({ name, size = 20 }) => (
 // The sidebar and top bar around every page except the full-screen test and assignment.
 function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrentLesson, children }) {
   const [pts, setPts] = useState(0);
+  const [streak, setStreak] = useState(() => streakOf({}));
+  const [levelUp, setLevelUp] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   useEffect(() => {
-    FB.getProgress(session.email).then(p => setPts(Object.entries(p||{}).filter(([k]) => k !== "__meta").reduce((s,[,v]) => s+(v.points||0), 0))).catch(() => {});
+    const load = () => FB.getProgress(session.email).then(p => {
+      const total = totalPoints(p);
+      setPts(total);
+      setStreak(streakOf(p));
+      // The level-up screen shows once per new level; the first visit only records the current level.
+      const n = levelFor(total).n, seen = seenLevel(session.email);
+      if (!seen) setSeenLevel(session.email, n);
+      else if (n > seen) { setSeenLevel(session.email, n); setLevelUp(true); }
+    }).catch(() => {});
+    load();
+    window.addEventListener("ielts8:progress", load);
+    return () => window.removeEventListener("ielts8:progress", load);
   }, [session.email, page]);
   const go = (p) => { setPage(p); setOpen(false); setQuery(""); window.scrollTo(0, 0); };
   const q = query.trim().toLowerCase();
@@ -2736,10 +2751,11 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
             )}
           </div>
           <div style={{ flex:1 }} />
-          <div className="lms-pts">{pts} pts</div>
+          <GameBadge points={pts} streak={streak} onClick={() => go("course")} />
           <div className="lms-avatar" title={session.name}>{(session.name||"?").trim().charAt(0).toUpperCase()}</div>
         </div>
         <div className="lms-content">{children}</div>
+        {levelUp && <LevelUp points={pts} onClose={() => setLevelUp(false)} />}
       </div>
     </div>
   );
@@ -2912,6 +2928,14 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                 </div>
               </div>
 
+              <div style={{ margin:"22px 0 0" }}>
+                {(() => {
+                  const today = new Date().toDateString();
+                  const mockToday = readLocalMocks(session.email).some(r => r.at && new Date(r.at).toDateString() === today);
+                  return <GamePanel points={totalPoints(myProgress)} streak={streakOf(myProgress)} quests={questsOf(myProgress, { mockToday })} onGo={(to) => setPage(to)} />;
+                })()}
+              </div>
+
               <div style={{ margin:"26px 0 0" }}>
                 {sectionHead("My Courses", viewAll("courses"))}
                 <CourseCatalog email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }}
@@ -3009,8 +3033,8 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                   <div style={{ fontWeight:800, fontSize:14, color:"#15225A", lineHeight:1.3 }}>{m.title}</div>
                   <div style={{ fontSize:11.5, color: complete?"#8A6414":"#5D5A8C", marginTop:2, fontWeight:600 }}>
                     {unlocked ? `${lessonsDone}/${m.lessons.length} Completed`
-                      : canUnlockHere ? "🔓 Открой mock-тестом предыдущего модуля"
-                      : "🔒 Заблокировано"}
+                      : canUnlockHere ? "🔓 Unlock it with the mock test of the previous module"
+                      : "🔒 Locked"}
                     {reflected ? ` · Mock Band ${fmtBand(reflections[m.id].band)}` : ""}
                   </div>
                 </div>
@@ -3515,6 +3539,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
   const allStepsDone = firstOpen === -1;
 
   const [openToast, setOpenToast] = useState("");
+  const [party, setParty] = useState(null); // { gain, big } while confetti plays
   const toast = (t) => { setOpenToast(t); setTimeout(() => setOpenToast(""), 2600); };
 
   // Finishing every step completes the lesson, which is what unlocks the next module.
@@ -3537,7 +3562,10 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
   const submitStep = async (key, data, gain) => {
     try {
       const updated = await saveStep(session.email, lesson.id, key, { ...data, at:new Date().toISOString() }, gain);
+      const finished = !!updated?.quizDone && !lp.quizDone;
       setMyProgress(prev => ({ ...prev, [lesson.id]: updated }));
+      if (gain || finished) { setParty({ gain, big: finished, id: Date.now() }); setTimeout(() => setParty(null), 3800); }
+      window.dispatchEvent(new Event("ielts8:progress"));
       // Other steps move on to the next open one. The optional Words step stays put so the student sees the saved result.
       setActiveStep(key === "words" || key === "kahoot" ? key : null);
       toast(gain ? `Submitted · +${gain} pts` : "Submitted");
@@ -3797,6 +3825,8 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
         </>
       )}
 
+      {party && <Confetti key={party.id} big={party.big} />}
+      {party && party.gain > 0 && <XpBurst key={"x" + party.id} amount={party.gain} />}
       {openToast && (
         <div role="status" style={{ position:"fixed", bottom:22, left:"50%", transform:"translateX(-50%)", background:"#14123F", color:"white", padding:"11px 20px", borderRadius:999, fontWeight:700, fontSize:13.5, boxShadow:"0 12px 30px rgba(0,0,0,.3)", zIndex:300, whiteSpace:"nowrap" }}>{openToast}</div>
       )}
