@@ -14,6 +14,8 @@ import { MOCKS } from "./mockTests";
 import RealEnglishPage, { CourseCatalog, RealEnglishReport } from "./RealEnglishPage";
 import EssayCheckerPage, { EssaysReport, EXAM_KEY } from "./EssayCheckerPage";
 import { LESSON_WORDS } from "./lessonWords";
+import { LESSON_EXTRAS } from "./lessonExtras";
+import { KahootStep, ResultsStep } from "./LessonWrapUp";
 import { LEVELS as WORKBOOK_LEVELS } from "./workbook";
 import { MC_DECK, MC_GAME, MC_READING, MC_SPEAKING, MC_PIE, MC_WRITING } from "./masterclass";
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
@@ -140,6 +142,14 @@ const FB = {
   },
   setRealEnglish: async (email, realEnglish) => {
     await setDoc(doc(db, "submissions", email), { realEnglish }, { merge: true });
+  },
+  // Kahoot challenge links per lesson (pasted by the teacher in the lesson's Kahoot step).
+  getKahootLinks: async () => {
+    const snap = await getDoc(doc(db, "config", "kahoots"));
+    return snap.exists() ? snap.data() : {};
+  },
+  setKahootLink: async (lessonId, url) => {
+    await setDoc(doc(db, "config", "kahoots"), { [lessonId]: url }, { merge: true });
   },
   // Modules — каждый урок хранится отдельно
   getModules: async () => {
@@ -3464,7 +3474,10 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
   const [submission, setSubmission] = useState(null);
   const [loaded, setLoaded] = useState(false);
   const [activeStep, setActiveStep] = useState(null);
+  const [kahootLinks, setKahootLinks] = useState({});
   const finishing = useRef(false);
+
+  useEffect(() => { FB.getKahootLinks().then(setKahootLinks).catch(() => {}); }, []);
 
   useEffect(() => {
     setLoaded(false); setActiveStep(null); finishing.current = false;
@@ -3488,13 +3501,16 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
     { key:"test", label:"Test", done:!!stepsDone.test || lp.quizScore != null },
     hasAssignment && { key:"assignment", label:"Assignment", done:assignmentDone(lesson, lp, submission) },
     LESSON_WORDS[lesson.id] && { key:"words", label:"Words", done:!!stepsDone.words, optional:true },
+    LESSON_EXTRAS[lesson.id] && { key:"kahoot", label:"Kahoot", done:!!stepsDone.kahoot, optional:true },
+    { key:"results", label:"Results", done:false, optional:true },
   ].filter(Boolean);
   // The Words step is optional, so it never holds back the lesson or the next module.
   const firstOpen = steps.findIndex(s => !s.done && !s.optional);
   const free = isAdmin || !!lp.quizDone;
   // Optional steps (Words) are open to everyone from the start.
   const isLocked = (i) => !free && !steps[i].optional && firstOpen !== -1 && i > firstOpen;
-  const current = activeStep || (firstOpen === -1 ? steps[0].key : steps[firstOpen].key);
+  // A finished lesson opens on its Results summary.
+  const current = activeStep || (firstOpen === -1 ? "results" : steps[firstOpen].key);
   const currentIdx = steps.findIndex(s => s.key === current);
   const allStepsDone = firstOpen === -1;
 
@@ -3523,7 +3539,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
       const updated = await saveStep(session.email, lesson.id, key, { ...data, at:new Date().toISOString() }, gain);
       setMyProgress(prev => ({ ...prev, [lesson.id]: updated }));
       // Other steps move on to the next open one. The optional Words step stays put so the student sees the saved result.
-      setActiveStep(key === "words" ? "words" : null);
+      setActiveStep(key === "words" || key === "kahoot" ? key : null);
       toast(gain ? `Submitted · +${gain} pts` : "Submitted");
     } catch (e) { alert("Could not submit: " + e.message); }
   };
@@ -3633,14 +3649,14 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
       )}
 
       {/* steps */}
-      <div style={{ display:"grid", gridTemplateColumns:`repeat(${steps.length},minmax(0,1fr))`, gap:8, marginBottom:14 }}>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(96px,1fr))", gap:8, marginBottom:14 }}>
         {steps.map((s,i) => {
           const locked = isLocked(i);
           const on = s.key === current;
           return (
             <button key={s.key} disabled={locked} aria-current={on ? "step" : undefined} onClick={() => setActiveStep(s.key)}
               style={{ padding:"10px 8px", borderRadius:14, border:`2px solid ${on?"#5F4FD9":"transparent"}`, background:s.done?"#E9F6EC":on?"#F1EFFC":"#F7F7FB", color:locked?"#A9A8BD":"#14123F", cursor:locked?"not-allowed":"pointer", fontWeight:700, fontSize:13, fontFamily:"inherit", minWidth:0 }}>
-              <span style={{ display:"block", fontSize:11.5, color:s.done?"#3F9C5B":locked?"#A9A8BD":"#5F4FD9", fontWeight:800 }}>{s.done?"✓ Submitted":locked?"🔒 Locked":s.optional?"Optional":`Step ${i+1}`}</span>
+              <span style={{ display:"block", fontSize:11.5, color:s.done?"#3F9C5B":locked?"#A9A8BD":"#5F4FD9", fontWeight:800 }}>{s.key==="results"?"Summary":s.done?"✓ Submitted":locked?"🔒 Locked":s.optional?"Optional":`Step ${i+1}`}</span>
               <span style={{ display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{s.label}</span>
             </button>
           );
@@ -3676,6 +3692,16 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
               onWorkbook={unit ? () => { try { sessionStorage.setItem("lms_workbook_open", `c|g-${unit.id}`); } catch (e) { /* opens the first unit instead */ } setPage("workbook"); } : null} />
           );
         })()}
+        {loaded && current==="kahoot" && LESSON_EXTRAS[lesson.id] && (
+          <KahootStep key={lesson.id} extra={LESSON_EXTRAS[lesson.id]} lessonN={lesson.n} isAdmin={isAdmin}
+            link={kahootLinks[lesson.id] || ""} saved={stepsDone.kahoot}
+            onSaveLink={async (url) => { await FB.setKahootLink(lesson.id, url); setKahootLinks(prev => ({ ...prev, [lesson.id]: url })); }}
+            onDone={() => submitStep("kahoot", {}, stepsDone.kahoot ? 0 : 10)} />
+        )}
+        {loaded && current==="results" && (
+          <ResultsStep lessonN={lesson.n} extra={LESSON_EXTRAS[lesson.id]} words={LESSON_WORDS[lesson.id]} steps={steps}
+            stepsDone={stepsDone} lp={lp} submission={submission} onOpenStep={(k) => { setActiveStep(k); window.scrollTo(0, 0); }} />
+        )}
         {loaded && current==="assignment" && hasAssignment && (() => {
           const hw = HOMEWORK[lesson.id];
           const sk = skeletonOf(lesson);
