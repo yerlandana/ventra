@@ -433,7 +433,7 @@ const Brand = ({ size = 22, onClick }) => (
 
 /// ─── UPDATED INITIAL_MODULES ───
 // Replace the existing INITIAL_MODULES constant in src/App.js with this block.
-// Covers 24 lessons + 5 Mock Tests across 5 modules, matching the screenshot structure.
+// 25 lessons across 5 modules: 20 topic lessons and 5 mock-test lessons (each mock counts as a lesson).
 
 const INITIAL_MODULES = [
   // ──────────────────────────────────────────────
@@ -767,6 +767,10 @@ const VIDEO_POINTS = 5; // per correct in-video question
 const SLIDES_POINTS = 5;
 const WORDS_POINTS = 15;
 const isMock = (lesson) => lesson.tag === "Mock" || lesson.tag === "Final";
+// Lesson number as students see it: position in the course, mock tests included (1..25).
+// `lesson.n` stays the topic number (1..20) that the workbook, words and decks are keyed by.
+const LESSON_NO = Object.fromEntries(INITIAL_MODULES.flatMap(m => m.lessons).map((l, i) => [l.id, i + 1]));
+const lessonNo = (l) => (l && (LESSON_NO[l.id] || l.n)) || "";
 const hasDeck = (lesson) => /^\d+-\d+$/.test(lesson.id);
 const cleanTitle = (s) => (s || "").replace(/\s*[—–]\s*/g, ": ");
 // These lessons were rewritten in code, so the code replaces the copy saved in Firestore. Uploaded materials stay.
@@ -2047,7 +2051,7 @@ function Leaderboard({ session, setPage }) {
 // ══════════════════════════════════════════
 // COURSE SCHEDULE / TRACKER
 // ══════════════════════════════════════════
-const COURSE_TOTAL = 24; // default lesson count (overridable per student via cfg.total)
+const COURSE_TOTAL = 25; // 20 lessons + 5 mock tests; default lesson count (overridable per student via cfg.total)
 // weekday chips (label, JS getDay value: Sun=0..Sat=6)
 const WEEKDAYS = [["Пн",1],["Вт",2],["Ср",3],["Чт",4],["Пт",5],["Сб",6],["Вс",0]];
 // quick frequency presets → weekday sets
@@ -2061,7 +2065,7 @@ const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"
 const parseISO = (iso) => new Date(iso + "T00:00:00");
 const fmtDay = (iso) => parseISO(iso).toLocaleDateString("ru-RU", { day:"numeric", month:"short", year:"numeric" });
 
-// Generate the 24 lesson dates from a schedule config, skipping cancelled days
+// Generate the lesson dates (25 by default) from a schedule config, skipping cancelled days
 // (so the course simply shifts later — no lesson is lost).
 function courseSchedule(cfg) {
   if (!cfg || !cfg.courseStart || !Array.isArray(cfg.days) || !cfg.days.length) return null;
@@ -3048,7 +3052,7 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                     style={{ display:"flex", alignItems:"center", gap:12, padding:"11px 16px 11px 18px", borderTop:"1px solid #E4E1F8", cursor:"pointer" }}>
                     <span style={{ fontSize:16, flexShrink:0, width:20, textAlign:"center", color: ld?"#C9973A":"#A9A3DA" }}>{ld ? "✓" : "📄"}</span>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontWeight:600, fontSize:13.5, color:"#15225A", lineHeight:1.35 }}>{l.n ? `Lesson ${l.n}: ` : ""}{cleanTitle(l.title)}</div>
+                      <div style={{ fontWeight:600, fontSize:13.5, color:"#15225A", lineHeight:1.35 }}>{`Lesson ${lessonNo(l)}: `}{cleanTitle(l.title)}</div>
                       <div style={{ fontSize:11, color: ld?"#8A6414":"#5D5A8C", marginTop:2, fontWeight: ld?600:400 }}>{ld ? "Completed" : "Not started"}{lp.points?` · ${lp.points} pts`:""}</div>
                     </div>
                     <span style={{ fontSize:10, padding:"3px 9px", borderRadius:999, background:l.tag==="Mock"||l.tag==="Final"?"#C9973A":"#2A2680", color:l.tag==="Mock"||l.tag==="Final"?"#15225A":"white", fontWeight:700, flexShrink:0 }}>{l.tag}</span>
@@ -3263,10 +3267,10 @@ function LessonVideosPanel({ modules }) {
               <div key={l.id} style={{ padding:"8px 0", borderTop:"1px solid #f1f3f5" }}>
                 <div style={{ fontSize:13, fontWeight:700, color:"#111827", marginBottom:5 }}>
                   <span aria-hidden="true" style={{ color:has ? "#1E7A4F" : "#c0c7d0" }}>{has ? "✓ " : "○ "}</span>
-                  Lesson {l.n}: {cleanTitle(l.title)}
+                  Lesson {lessonNo(l)}: {cleanTitle(l.title)}
                 </div>
                 <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
-                  <input value={shown(l)} onChange={e => setEdits(ed => ({ ...ed, [l.id]: e.target.value }))} placeholder="https://youtu.be/..." aria-label={`Video link for lesson ${l.n}`}
+                  <input value={shown(l)} onChange={e => setEdits(ed => ({ ...ed, [l.id]: e.target.value }))} placeholder="https://youtu.be/..." aria-label={`Video link for lesson ${lessonNo(l)}`}
                     style={{ flex:1, minWidth:200, padding:"8px 10px", borderRadius:8, border:"1px solid #e5e5e5", fontSize:13, outline:"none" }} />
                   <button onClick={() => save(l)} disabled={busy === l.id || !dirty} style={{ padding:"8px 16px", borderRadius:8, border:"none", fontWeight:700, fontSize:13, background:dirty ? "#5F4FD9" : "#E7E6F0", color:dirty ? "white" : "#8B8AA6", cursor:dirty ? "pointer" : "default" }}>{busy === l.id ? "Saving..." : "Save"}</button>
                 </div>
@@ -3662,7 +3666,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
       <button onClick={() => setPage("courses")} style={{ border:"none", background:"none", color:"#6E6C8A", fontWeight:700, fontSize:13, cursor:"pointer", padding:0, marginBottom:8, fontFamily:"inherit" }}>← My Courses</button>
       <div style={{ display:"flex", alignItems:"flex-start", gap:10, marginBottom:16, flexWrap:"wrap" }}>
         <div style={{ flex:1, minWidth:220 }}>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:800, lineHeight:1.25 }}>{lesson.n ? `Lesson ${lesson.n}: ` : ""}{cleanTitle(lesson.title)}</h2>
+          <h2 style={{ margin:0, fontSize:22, fontWeight:800, lineHeight:1.25 }}>{`Lesson ${lessonNo(lesson)}: `}{cleanTitle(lesson.title)}</h2>
           <div style={{ fontSize:13, color:"#6E6C8A", marginTop:4 }}>{lp.quizDone ? "Lesson completed" : pickMotivation(lesson.id)}{lp.points ? ` · ${lp.points} pts` : ""}</div>
         </div>
         <span style={{ fontSize:11, padding:"4px 11px", borderRadius:999, background:TC[lesson.tag]||"#94a3b8", color:TT(lesson.tag), fontWeight:700, flexShrink:0 }}>{lesson.tag}</span>
@@ -3720,13 +3724,13 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
           );
         })()}
         {loaded && current==="kahoot" && LESSON_EXTRAS[lesson.id] && (
-          <KahootStep key={lesson.id} extra={LESSON_EXTRAS[lesson.id]} lessonN={lesson.n} isAdmin={isAdmin}
+          <KahootStep key={lesson.id} extra={LESSON_EXTRAS[lesson.id]} lessonN={lessonNo(lesson)} isAdmin={isAdmin}
             link={kahootLinks[lesson.id] || ""} saved={stepsDone.kahoot}
             onSaveLink={async (url) => { await FB.setKahootLink(lesson.id, url); setKahootLinks(prev => ({ ...prev, [lesson.id]: url })); }}
             onDone={() => submitStep("kahoot", {}, stepsDone.kahoot ? 0 : 10)} />
         )}
         {loaded && current==="results" && (
-          <ResultsStep lessonN={lesson.n} extra={LESSON_EXTRAS[lesson.id]} words={LESSON_WORDS[lesson.id]} steps={steps}
+          <ResultsStep lessonN={lessonNo(lesson)} extra={LESSON_EXTRAS[lesson.id]} words={LESSON_WORDS[lesson.id]} steps={steps}
             stepsDone={stepsDone} lp={lp} submission={submission} onOpenStep={(k) => { setActiveStep(k); window.scrollTo(0, 0); }} />
         )}
         {loaded && current==="assignment" && hasAssignment && (() => {
