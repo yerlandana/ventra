@@ -3,6 +3,7 @@
 // Tests open in MockFrame, inside the platform in the same tab (screen recording follows one tab only).
 // props: email, store { load, save } for the account copy of the results.
 import { useEffect, useState } from "react";
+import { t } from "./i18n";
 import { MOCKS, SKILLS, SKILL_COLOR, syncResults, readLocal, mergeResults, statsFor, fmtDate } from "./mockTests";
 
 const STYLE = `
@@ -81,7 +82,7 @@ export function useMockResults(email, store) {
   return results;
 }
 
-const bandText = (r) => (r.band == null ? (r.id.startsWith("speaking") ? "Recorded" : "-") : typeof r.band === "string" ? r.band.replace(/^below\s*/, "<") : r.band);
+const bandText = (r) => (r.band == null ? (r.id.startsWith("speaking") ? t("Recorded") : "-") : typeof r.band === "string" ? r.band.replace(/^below\s*/, "<") : r.band);
 const scoreText = (r) =>
   r.raw != null ? `${r.raw}/${r.total} correct` : r.answered != null ? `${r.answered}/${r.total} answers recorded${r.self ? " · self-assessed" : ""}` : "";
 
@@ -96,7 +97,7 @@ export function MockFrame({ m, onClose }) {
     <div className="mh mh-frame" role="dialog" aria-modal="true" aria-label={m.title}>
       <style>{STYLE}</style>
       <div className="mh-frame-bar">
-        <button type="button" onClick={onClose}>← Back</button>
+        <button type="button" onClick={onClose}>{t("← Back")}</button>
         <b>{m.title}</b>
         <span style={{ fontSize: 12.5, opacity: 0.8 }}>{m.time}</span>
       </div>
@@ -116,15 +117,15 @@ function MockCard({ m, stats, onOpen }) {
         <div className="mh-result">
           <span className="band">{bandText(stats.last)}</span>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <b>Last result</b> · {fmtDate(stats.last.at)}<br />
-            <span style={{ color: "#5D5A8C" }}>{scoreText(stats.last)}{stats.best != null && stats.tries > 1 ? ` · best ${stats.best}` : ""}</span>
+            <b>{t("Last result")}</b> · {fmtDate(stats.last.at)}<br />
+            <span style={{ color: "#5D5A8C" }}>{scoreText(stats.last)}{stats.best != null && stats.tries > 1 ? ` · ${t("best")} ${stats.best}` : ""}</span>
           </span>
         </div>
       ) : (
-        <div className="mh-result none">Not taken yet</div>
+        <div className="mh-result none">{t("Not taken yet")}</div>
       )}
       <button type="button" className={"mh-go" + (stats ? " again" : "")} onClick={() => onOpen(m)}>
-        {stats ? "Take it again" : "Start the test"} <span aria-hidden="true">→</span>
+        {stats ? t("Take it again") : t("Start the test")} <span aria-hidden="true">→</span>
       </button>
     </article>
   );
@@ -153,19 +154,19 @@ export default function MockHub({ email, store }) {
     <div className="mh">
       <style>{STYLE}</style>
       <section className="mh-hero">
-        <h2>Mock Tests</h2>
-        <p>Full practice tests in the IELTS format. Each one runs like the real exam, and your result is saved here when you finish.</p>
+        <h2>{t("Mock Tests")}</h2>
+        <p>{t("Full practice tests in the IELTS format. Each one runs like the real exam, and your result is saved here when you finish.")}</p>
         <div className="mh-stats">
-          <div className="mh-stat"><b>{taken}/{MOCKS.length}</b><span>tests taken</span></div>
+          <div className="mh-stat"><b>{taken}/{MOCKS.length}</b><span>{t("tests taken")}</span></div>
           {["Listening", "Reading"].map((s) => (
-            <div className="mh-stat" key={s}><b>{bestOf(s) ?? "-"}</b><span>best {s}</span></div>
+            <div className="mh-stat" key={s}><b>{bestOf(s) ?? "-"}</b><span>{t("best")} {s}</span></div>
           ))}
         </div>
       </section>
 
-      <div className="mh-filters" role="group" aria-label="Filter by skill">
+      <div className="mh-filters" role="group" aria-label={t("Filter by skill")}>
         {["All", ...SKILLS].map((s) => (
-          <button key={s} type="button" className="mh-filter" aria-pressed={skill === s} onClick={() => setSkill(s)}>{s}</button>
+          <button key={s} type="button" className="mh-filter" aria-pressed={skill === s} onClick={() => setSkill(s)}>{s === "All" ? t("All") : s}</button>
         ))}
       </div>
 
@@ -176,15 +177,15 @@ export default function MockHub({ email, store }) {
             <span className="mh-skill"><i />Writing</span>
             <h3>Writing Test 1</h3>
             <div className="mh-meta">60 min · Task 1 and Task 2</div>
-            <div className="mh-topics">Coming soon. Until then, practise in the Writing Workbook and the Essay Checker.</div>
-            <span className="mh-go" aria-disabled="true">Coming soon</span>
+            <div className="mh-topics">{t("Coming soon. Until then, practise in the Writing Workbook and the Essay Checker.")}</div>
+            <span className="mh-go" aria-disabled="true">{t("Coming soon")}</span>
           </article>
         )}
       </div>
 
       {results.length > 0 && (
         <section className="mh-hist">
-          <h3>Your history</h3>
+          <h3>{t("Your history")}</h3>
           {results.slice(0, 12).map((r) => {
             const m = MOCKS.find((x) => x.id === r.id);
             return (
@@ -195,7 +196,7 @@ export default function MockHub({ email, store }) {
               </div>
             );
           })}
-          <div className="mh-note">Bands are estimates. Speaking is self-assessed: send your recordings to your teacher for a real score.</div>
+          <div className="mh-note">{t("Bands are estimates. Speaking is self-assessed: send your recordings to your teacher for a real score.")}</div>
         </section>
       )}
       {open && <MockFrame m={open} onClose={() => setOpen(null)} />}
@@ -219,7 +220,7 @@ export function MockStrip({ email, store }) {
               <span className="mh-skill" style={{ "--c": SKILL_COLOR[m.skill] }}><i />{m.skill}</span>
               <b>{m.title}</b>
               <span className="mh-meta">{m.time} · {m.items}</span>
-              <span className="tag">{s ? `Last: ${bandText(s.last)} · ${fmtDate(s.last.at)}` : "Not taken yet"}</span>
+              <span className="tag">{s ? `${t("Last")}: ${bandText(s.last)} · ${fmtDate(s.last.at)}` : t("Not taken yet")}</span>
             </button>
           );
         })}
@@ -242,8 +243,8 @@ export function LessonMocks({ email, store, skill, task, onWriting }) {
     <div className="mh" style={{ marginBottom: 20 }}>
       <style>{STYLE}</style>
       <div style={{ background: "#fff", border: "1px solid #ECEBF3", borderRadius: 20, padding: 16 }}>
-        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>Mock test{list.length + (writing ? 1 : 0) > 1 ? "s" : ""}: {skill === "Mock" ? "all skills" : skill}</div>
-        <div style={{ fontSize: 13, color: "#6E6C8A", marginBottom: 12 }}>Practise under exam conditions. The test opens right here, and your result is saved to Mock Tests.</div>
+        <div style={{ fontWeight: 800, fontSize: 16, marginBottom: 4 }}>{t(list.length + (writing ? 1 : 0) > 1 ? "Mock tests" : "Mock test")}: {skill === "Mock" ? t("all skills") : skill}</div>
+        <div style={{ fontSize: 13, color: "#6E6C8A", marginBottom: 12 }}>{t("Practise under exam conditions. The test opens right here, and your result is saved to Mock Tests.")}</div>
         <div className="mh-strip">
           {list.map((m) => {
             const s = statsFor(results, m.id);
@@ -252,7 +253,7 @@ export function LessonMocks({ email, store, skill, task, onWriting }) {
                 <span className="mh-skill" style={{ "--c": SKILL_COLOR[m.skill] }}><i />{m.skill}</span>
                 <b>{m.title}</b>
                 <span className="mh-meta">{m.time} · {m.items}</span>
-                <span className="tag">{s ? `Last: ${bandText(s.last)} · ${fmtDate(s.last.at)}` : "Start the test →"}</span>
+                <span className="tag">{s ? `${t("Last")}: ${bandText(s.last)} · ${fmtDate(s.last.at)}` : t("Start the test →")}</span>
               </button>
             );
           })}
@@ -260,8 +261,8 @@ export function LessonMocks({ email, store, skill, task, onWriting }) {
             <button type="button" className="mh-mini" onClick={() => onWriting(task)}>
               <span className="mh-skill" style={{ "--c": SKILL_COLOR.Writing }}><i />Writing</span>
               <b>Writing {task} under exam conditions</b>
-              <span className="mh-meta">{task === "Task 1" ? "20 min · 150 words" : "40 min · 250 words"} · AI band</span>
-              <span className="tag">Open the Essay Checker →</span>
+              <span className="mh-meta">{task === "Task 1" ? t("20 min · 150 words") : t("40 min · 250 words")} · {t("AI band")}</span>
+              <span className="tag">{t("Open the Essay Checker →")}</span>
             </button>
           )}
         </div>

@@ -2,6 +2,7 @@
 // Everything is computed from progress/{email} (step timestamps and points), so nothing new is stored in
 // Firestore. The last level a student has seen is kept on the device to show the level-up screen once.
 import { useEffect, useState } from "react";
+import { t } from "./i18n";
 
 export const LEVELS = [
   { min: 0, name: "Rookie", icon: "🌱" },
@@ -124,10 +125,10 @@ export function GameBadge({ points, streak, onClick }) {
   return (
     <>
       <GameStyle />
-      <span className={"gm-fire " + (streak.current ? "on" : "off")} title={streak.current ? `${streak.current}-day streak` : "Study today to start a streak"}>
+      <span className={"gm-fire " + (streak.current ? "on" : "off")} title={streak.current ? t("{n}-day streak", { n: streak.current }) : t("Study today to start a streak")}>
         <span aria-hidden="true">🔥</span>{streak.current}
       </span>
-      <button type="button" className="gm-chip" onClick={onClick} title={lv.next ? `${lv.toNext} XP to ${lv.next.name}` : "Top level"}>
+      <button type="button" className="gm-chip" onClick={onClick} title={lv.next ? t("{n} XP to {name}", { n: lv.toNext, name: lv.next.name }) : t("Top level")}>
         <span className="gm-lv">{lv.n}</span>
         <span className="gm-hide-sm">{lv.name}</span>
         <span className="gm-bar" aria-hidden="true"><i style={{ width: `${lv.pct * 100}%` }} /></span>
@@ -145,39 +146,39 @@ export function GamePanel({ points, streak, quests, onGo }) {
     <div className="gm-panel">
       <GameStyle />
       <div className="gm-card">
-        <h4>Level {lv.n}</h4>
+        <h4>{t("Level")} {lv.n}</h4>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ fontSize: 38 }} aria-hidden="true">{lv.icon}</span>
           <div><div className="gm-big" style={{ fontSize: 22 }}>{lv.name}</div><div style={{ fontSize: 13, color: "#8B8AA6", marginTop: 4 }}>{points} XP</div></div>
         </div>
         <div className="gm-xpbar" aria-hidden="true"><i style={{ width: `${lv.pct * 100}%` }} /></div>
-        <div style={{ fontSize: 12.5, color: "#5D5A8C", fontWeight: 700 }}>{lv.next ? `${lv.toNext} XP to ${lv.next.icon} ${lv.next.name}` : "You reached the top level!"}</div>
+        <div style={{ fontSize: 12.5, color: "#5D5A8C", fontWeight: 700 }}>{lv.next ? t("{n} XP to {name}", { n: lv.toNext, name: `${lv.next.icon} ${lv.next.name}` }) : t("You reached the top level!")}</div>
       </div>
       <div className="gm-card">
-        <h4>Streak</h4>
+        <h4>{t("Streak")}</h4>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
           <span className={"gm-fire " + (streak.current ? "on" : "off")} style={{ fontSize: 22, padding: "4px 10px" }}><span aria-hidden="true">🔥</span></span>
-          <span className="gm-big">{streak.current}</span><span style={{ fontWeight: 700, color: "#8B8AA6" }}>{streak.current === 1 ? "day" : "days"}</span>
+          <span className="gm-big">{streak.current}</span><span style={{ fontWeight: 700, color: "#8B8AA6" }}>{t(streak.current === 1 ? "day" : "days")}</span>
         </div>
         <div style={{ fontSize: 12.5, color: "#5D5A8C", fontWeight: 700, marginTop: 6 }}>
-          {streak.today ? "Done for today. Come back tomorrow!" : streak.current ? "Study today to keep your streak alive!" : "Finish one step today to start a streak."}
+          {streak.today ? t("Done for today. Come back tomorrow!") : streak.current ? t("Study today to keep your streak alive!") : t("Finish one step today to start a streak.")}
         </div>
-        <div className="gm-week" aria-label="Last 7 days">
+        <div className="gm-week" aria-label={t("Last 7 days")}>
           {streak.week.map((d) => <div key={d.key} className={"gm-day" + (d.on ? " on" : "") + (d.today ? " today" : "")}><i>{d.on ? "🔥" : ""}</i>{d.label}</div>)}
         </div>
       </div>
       <div className="gm-card">
-        <h4>Today's quests · {doneQ}/{quests.length}</h4>
+        <h4>{t("Today's quests")} · {doneQ}/{quests.length}</h4>
         {quests.map((q) => (
           <button key={q.id} type="button" className={"gm-quest" + (q.done ? " done" : "")} onClick={() => onGo(q.go)}>
             <span className="ic" aria-hidden="true">{q.icon}</span>
-            <span style={{ minWidth: 0 }}><b style={{ fontSize: 14 }}>{q.title}</b><span style={{ display: "block", fontSize: 12, color: "#6E6C8A" }}>{q.hint}</span></span>
-            <span className="ck" aria-label={q.done ? "done" : "not done"}>{q.done ? "✓" : ""}</span>
+            <span style={{ minWidth: 0 }}><b style={{ fontSize: 14 }}>{t(q.title)}</b><span style={{ display: "block", fontSize: 12, color: "#6E6C8A" }}>{t(q.hint)}</span></span>
+            <span className="ck" aria-label={q.done ? t("done") : t("not done")}>{q.done ? "✓" : ""}</span>
           </button>
         ))}
         <div className={"gm-chest" + (doneQ === quests.length ? " open" : "")}>
           <span style={{ fontSize: 20 }} aria-hidden="true">{doneQ === quests.length ? "🎁" : "🔒"}</span>
-          {doneQ === quests.length ? "All quests done! You're on fire today." : `Complete all ${quests.length} to open today's chest`}
+          {doneQ === quests.length ? t("All quests done! You're on fire today.") : t("Complete all {n} to open today's chest", { n: quests.length })}
         </div>
       </div>
     </div>
@@ -209,15 +210,15 @@ export function XpBurst({ amount }) {
 export function LevelUp({ points, onClose }) {
   const lv = levelFor(points);
   return (
-    <div className="gm-modal" role="dialog" aria-modal="true" aria-label="Level up">
+    <div className="gm-modal" role="dialog" aria-modal="true" aria-label={t("Level up")}>
       <GameStyle />
       <Confetti big />
       <div className="gm-modal-box">
         <div className="em" aria-hidden="true">{lv.icon}</div>
-        <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: ".14em", color: "#E4BF6C" }}>LEVEL UP!</div>
+        <div style={{ fontSize: 13, fontWeight: 800, letterSpacing: ".14em", color: "#E4BF6C" }}>{t("LEVEL UP!")}</div>
         <div style={{ fontSize: 28, fontWeight: 900, marginTop: 6 }}>Level {lv.n}: {lv.name}</div>
-        <div style={{ fontSize: 14, color: "#D9D5F7", marginTop: 8 }}>{lv.next ? `Next: ${lv.next.icon} ${lv.next.name} at ${lv.next.min} XP` : "You are a legend. Go get that Band 8!"}</div>
-        <button type="button" onClick={onClose} autoFocus>Keep going →</button>
+        <div style={{ fontSize: 14, color: "#D9D5F7", marginTop: 8 }}>{lv.next ? t("Next: {name} at {n} XP", { name: `${lv.next.icon} ${lv.next.name}`, n: lv.next.min }) : t("You are a legend. Go get that Band 8!")}</div>
+        <button type="button" onClick={onClose} autoFocus>{t("Keep going →")}</button>
       </div>
     </div>
   );

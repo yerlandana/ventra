@@ -11,6 +11,8 @@ import WordGames from "./WordGames";
 import LoginScene from "./LoginScene";
 import MockHub, { MockStrip, LessonMocks, MockFrame } from "./MockHub";
 import { MOCKS } from "./mockTests";
+import { t, useLang, LangSwitch } from "./i18n";
+import { useCopyGuard } from "./copyGuard";
 import RealEnglishPage, { CourseCatalog, RealEnglishReport } from "./RealEnglishPage";
 import EssayCheckerPage, { EssaysReport, EXAM_KEY } from "./EssayCheckerPage";
 import { LESSON_WORDS } from "./lessonWords";
@@ -766,6 +768,8 @@ const INITIAL_MODULES = [
 const VIDEO_POINTS = 5; // per correct in-video question
 const SLIDES_POINTS = 5;
 const WORDS_POINTS = 15;
+// Courses that students cannot open: only the IELTS course is open to them (the teacher sees everything).
+const STUDENT_LOCKED_COURSES = ["real-english", "masterclass"];
 const isMock = (lesson) => lesson.tag === "Mock" || lesson.tag === "Final";
 // Lesson number as students see it: position in the course, mock tests included (1..25).
 // `lesson.n` stays the topic number (1..20) that the workbook, words and decks are keyed by.
@@ -829,7 +833,7 @@ function QuestionInput({ q, value, onChange, reviewed }) {
   if (q.type === "tf") return (
     <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
       {[true,false].map(v => (
-        <button key={String(v)} type="button" disabled={reviewed} onClick={() => onChange(v)} style={{ ...optBase, textAlign:"center", ...optStyle(value===v, v===q.answer) }}>{v?"True":"False"}</button>
+        <button key={String(v)} type="button" disabled={reviewed} onClick={() => onChange(v)} style={{ ...optBase, textAlign:"center", ...optStyle(value===v, v===q.answer) }}>{v?t("True"):t("False")}</button>
       ))}
     </div>
   );
@@ -837,7 +841,7 @@ function QuestionInput({ q, value, onChange, reviewed }) {
     const ok = isCorrect(q, value);
     return (
       <div>
-        <input aria-label="Your answer" placeholder="Type your answer" value={value || ""} disabled={reviewed} onChange={e => onChange(e.target.value)}
+        <input aria-label={t("Your answer")} placeholder={t("Type your answer")} value={value || ""} disabled={reviewed} onChange={e => onChange(e.target.value)}
           style={{ width:"100%", padding:"11px 14px", borderRadius:12, fontSize:14, border:`2px solid ${reviewed?(ok?"#3F9C5B":"#D65B5B"):"#E7E6F0"}`, background:reviewed?(ok?"#E9F6EC":"#FBEAEA"):"white" }} />
         {reviewed && !ok && <div style={{ fontSize:12.5, color:"#1D5E31", fontWeight:700, marginTop:6 }}>Correct answer: {q.answer}</div>}
       </div>
@@ -855,7 +859,7 @@ function QuestionInput({ q, value, onChange, reviewed }) {
             <div style={{ fontWeight:600, fontSize:14 }}>{k}</div>
             <select aria-label={k} value={chosen} disabled={reviewed} onChange={e => onChange({ ...(value||{}), [k]: e.target.value })}
               style={{ padding:10, borderRadius:10, fontSize:13.5, border:`2px solid ${ok?"#3F9C5B":bad?"#D65B5B":"#E7E6F0"}`, background:ok?"#E9F6EC":bad?"#FBEAEA":"white" }}>
-              <option value="">Select</option>
+              <option value="">{t("Select")}</option>
               {choices.map(v => <option key={v} value={v}>{v}</option>)}
             </select>
             {bad && <div style={{ fontSize:12, color:"#1D5E31", fontWeight:700 }}>Correct: {correctV}</div>}
@@ -923,7 +927,7 @@ function QuizPage({ lesson, session, setPage, isAdmin }) {
   return (
     <div style={{ minHeight:"100vh", background:"#F7F7FB" }}>
       <div style={{ position:"sticky", top:0, zIndex:10, background:"white", borderBottom:"1px solid #ECEBF3", padding:"12px 16px", display:"flex", alignItems:"center", gap:12 }}>
-        <button onClick={() => setPage("lesson")} style={{ padding:"7px 14px", borderRadius:999, border:"1px solid #E7E6F0", background:"white", cursor:"pointer", fontWeight:700, fontSize:13 }}>← Exit</button>
+        <button onClick={() => setPage("lesson")} style={{ padding:"7px 14px", borderRadius:999, border:"1px solid #E7E6F0", background:"white", cursor:"pointer", fontWeight:700, fontSize:13 }}>{t("← Exit")}</button>
         <div style={{ flex:1, minWidth:0, fontWeight:800, fontSize:14, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>Test: {cleanTitle(lesson.title)}</div>
         {!result && <div style={{ fontSize:13, fontWeight:700, color:"#6E6C8A", flexShrink:0 }}>{answeredCount}/{qs.length}</div>}
         {!result && <div style={{ fontSize:13, fontWeight:800, fontVariantNumeric:"tabular-nums", padding:"5px 12px", borderRadius:999, flexShrink:0, background:lowTime?"#D65B5B":"#14123F", color:"white" }}>{fmtTime(remaining)}</div>}
@@ -931,12 +935,12 @@ function QuizPage({ lesson, session, setPage, isAdmin }) {
       <div style={{ maxWidth:720, margin:"0 auto", padding:"18px 16px 60px" }}>
         {result && (
           <div style={{ background:"#6A5BD6", color:"white", borderRadius:20, padding:"22px 24px", marginBottom:18 }}>
-            <div style={{ fontSize:13, fontWeight:700, opacity:.85 }}>{result.timedOut ? "Time is up, your test was submitted" : "Test submitted"}</div>
+            <div style={{ fontSize:13, fontWeight:700, opacity:.85 }}>{result.timedOut ? t("Time is up, your test was submitted") : t("Test submitted")}</div>
             <div style={{ fontSize:38, fontWeight:800, margin:"4px 0" }}>{Math.round(result.score/result.total*100)}%</div>
             <div style={{ fontSize:14 }}>{result.correct} of {result.count} correct · {result.score}/{result.total} points</div>
             <div style={{ display:"flex", gap:10, marginTop:14, flexWrap:"wrap" }}>
-              <button onClick={() => setPage("lesson")} style={{ padding:"10px 18px", borderRadius:12, border:"none", background:"white", color:"#14123F", fontWeight:800, cursor:"pointer" }}>Back to lesson →</button>
-              <button onClick={retake} style={{ padding:"10px 18px", borderRadius:12, border:"1px solid rgba(255,255,255,.6)", background:"transparent", color:"white", fontWeight:700, cursor:"pointer" }}>Retake</button>
+              <button onClick={() => setPage("lesson")} style={{ padding:"10px 18px", borderRadius:12, border:"none", background:"white", color:"#14123F", fontWeight:800, cursor:"pointer" }}>{t("Back to lesson →")}</button>
+              <button onClick={retake} style={{ padding:"10px 18px", borderRadius:12, border:"1px solid rgba(255,255,255,.6)", background:"transparent", color:"white", fontWeight:700, cursor:"pointer" }}>{t("Retake")}</button>
             </div>
           </div>
         )}
@@ -951,7 +955,7 @@ function QuizPage({ lesson, session, setPage, isAdmin }) {
         {!result && (
           <button onClick={() => submit(false)} disabled={saving || answeredCount < qs.length}
             style={{ width:"100%", padding:14, borderRadius:14, border:"none", fontWeight:800, fontSize:15, background:answeredCount<qs.length?"#E7E6F0":"#5F4FD9", color:answeredCount<qs.length?"#8B8AA6":"white", cursor:answeredCount<qs.length?"not-allowed":"pointer" }}>
-            {saving ? "Submitting..." : answeredCount < qs.length ? `Answer all questions to submit (${qs.length-answeredCount} left)` : "Submit test"}
+            {saving ? t("Submitting...") : answeredCount < qs.length ? t("Answer all questions to submit ({n} left)", { n: qs.length-answeredCount }) : t("Submit test")}
           </button>
         )}
       </div>
@@ -1673,7 +1677,7 @@ function SkeletonsPage() {
   const [task, setTask] = useState("Task 1");
   return (
     <div style={{ maxWidth:860, margin:"0 auto", padding:"8px 0 40px" }}>
-      <h2 style={{ fontSize:24, fontWeight:800, margin:"0 0 12px" }}>Essay Skeletons</h2>
+      <h2 style={{ fontSize:24, fontWeight:800, margin:"0 0 12px" }}>{t("Essay Skeletons")}</h2>
       <div style={{ display:"flex", gap:8, marginBottom:16 }}>
         {["Task 1","Task 2"].map(t => <button key={t} aria-pressed={task===t} onClick={() => setTask(t)} style={{ padding:"7px 16px", borderRadius:999, border:"none", cursor:"pointer", fontWeight:700, fontSize:13, background:task===t?"#5F4FD9":"#F1EFFC", color:task===t?"white":"#3D318F" }}>{t}</button>)}
       </div>
@@ -1707,7 +1711,7 @@ function AiReport({ ai }) {
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(112px,1fr))", gap:8 }}>
         <div style={{ background:"#6A5BD6", color:"white", borderRadius:14, padding:"12px 10px", textAlign:"center" }}>
           <div style={{ fontSize:28, fontWeight:800, lineHeight:1.1 }}>{Number(ai.overall).toFixed(1)}</div>
-          <div style={{ fontSize:11.5, fontWeight:600 }}>Estimated band</div>
+          <div style={{ fontSize:11.5, fontWeight:600 }}>{t("Estimated band")}</div>
         </div>
         {ai.criteria.map(c => (
           <div key={c.key} style={{ background:"#F7F7FB", borderRadius:14, padding:"12px 10px", textAlign:"center" }}>
@@ -1716,12 +1720,12 @@ function AiReport({ ai }) {
           </div>
         ))}
       </div>
-      <div style={{ fontSize:11.5, color:"#8B8AA6", marginTop:6 }}>AI estimate for practice, not an official IELTS score.</div>
+      <div style={{ fontSize:11.5, color:"#8B8AA6", marginTop:6 }}>{t("AI estimate for practice, not an official IELTS score.")}</div>
       <ul style={{ margin:"10px 0 0", paddingLeft:18, fontSize:13.5, lineHeight:1.6 }}>{ai.criteria.map(c => <li key={c.key}><b>{c.label}:</b> {c.note}</li>)}</ul>
-      <div style={head}>Skeleton check</div>
+      <div style={head}>{t("Skeleton check")}</div>
       <div style={{ fontSize:13.5, lineHeight:1.6 }}>{ai.skeleton_check}</div>
       {ai.top_fixes?.length > 0 && <>
-        <div style={head}>Fix these first</div>
+        <div style={head}>{t("Fix these first")}</div>
         {ai.top_fixes.map((f,i) => (
           <div key={i} style={{ background:"#F7F7FB", borderRadius:12, padding:"9px 12px", marginBottom:6, fontSize:13.5, lineHeight:1.5 }}>
             <div style={{ color:"#B23A3A" }}>✗ {f.original}</div><div style={{ color:"#2F7D4A" }}>✓ {f.better}</div><div style={{ color:"#6E6C8A", fontSize:12.5 }}>{f.why}</div>
@@ -1731,9 +1735,9 @@ function AiReport({ ai }) {
       <div style={head}>Vocabulary check {v.level && <span style={{ fontSize:12, color:"#4F41B8", background:"#ECE9FB", borderRadius:999, padding:"2px 9px", marginLeft:4 }}>{v.level}</span>}</div>
       {v.wrong_words?.map((w,i) => <div key={i} style={{ fontSize:13.5, marginBottom:3 }}><span style={{ color:"#B23A3A" }}>✗ {w.original}</span> <span style={{ color:"#2F7D4A" }}>✓ {w.correct}</span></div>)}
       {v.upgrades?.map((u,i) => <div key={i} style={{ fontSize:13.5, marginBottom:3 }}>{u.original} <span aria-hidden="true">→</span> <b style={{ color:"#4F41B8" }}>{u.better}</b></div>)}
-      {v.repeated?.map((r,i) => <div key={i} style={{ fontSize:13.5, marginBottom:3 }}>Repeated: <b>{r.word}</b>. Try {r.alternatives.join(", ")}.</div>)}
+      {v.repeated?.map((r,i) => <div key={i} style={{ fontSize:13.5, marginBottom:3 }}>{t("Repeated:")} <b>{r.word}</b>. {t("Try")} {r.alternatives.join(", ")}.</div>)}
       {ai.strengths?.length > 0 && <>
-        <div style={head}>What you did well</div>
+        <div style={head}>{t("What you did well")}</div>
         <ul style={{ margin:0, paddingLeft:18, fontSize:13.5, lineHeight:1.6 }}>{ai.strengths.map((s,i) => <li key={i}>{s}</li>)}</ul>
       </>}
     </div>
@@ -1801,7 +1805,7 @@ function HomeworkPage({ lesson, session, setPage, isAdmin, practice, onExit, onD
   return (
     <div style={{ minHeight:"100vh", background:"#F7F7FB" }}>
       <div style={{ position:"sticky", top:0, zIndex:10, background:"white", borderBottom:"1px solid #ECEBF3", padding:"12px 16px", display:"flex", alignItems:"center", gap:12 }}>
-        <button onClick={exit} style={{ padding:"7px 14px", borderRadius:999, border:"1px solid #E7E6F0", background:"white", cursor:"pointer", fontWeight:700, fontSize:13 }}>← Exit</button>
+        <button onClick={exit} style={{ padding:"7px 14px", borderRadius:999, border:"1px solid #E7E6F0", background:"white", cursor:"pointer", fontWeight:700, fontSize:13 }}>{t("← Exit")}</button>
         <div style={{ flex:1, minWidth:0, fontWeight:800, fontSize:14, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{label}: {hw.title}</div>
         {!result && <div style={{ fontSize:13, fontWeight:700, color:"#6E6C8A", flexShrink:0 }}>{answered}/{qs.length}</div>}
       </div>
@@ -1812,8 +1816,8 @@ function HomeworkPage({ lesson, session, setPage, isAdmin, practice, onExit, onD
             <div style={{ fontSize:36, fontWeight:800, margin:"2px 0" }}>{Math.round(result.score/result.total*100)}%</div>
             <div style={{ fontSize:14 }}>{result.correct} of {qs.length} correct</div>
             <div style={{ display:"flex", gap:10, marginTop:12, flexWrap:"wrap" }}>
-              <button onClick={exit} style={{ padding:"10px 18px", borderRadius:12, border:"none", background:"white", color:"#14123F", fontWeight:800, cursor:"pointer" }}>{onExit ? "Back to the map" : "Back to lesson"} →</button>
-              <button onClick={retake} style={{ padding:"10px 18px", borderRadius:12, border:"1px solid rgba(255,255,255,.6)", background:"transparent", color:"white", fontWeight:700, cursor:"pointer" }}>Try again</button>
+              <button onClick={exit} style={{ padding:"10px 18px", borderRadius:12, border:"none", background:"white", color:"#14123F", fontWeight:800, cursor:"pointer" }}>{onExit ? t("Back to the map") : t("Back to lesson")} →</button>
+              <button onClick={retake} style={{ padding:"10px 18px", borderRadius:12, border:"1px solid rgba(255,255,255,.6)", background:"transparent", color:"white", fontWeight:700, cursor:"pointer" }}>{t("Try again")}</button>
             </div>
           </div>
         )}
@@ -1824,11 +1828,11 @@ function HomeworkPage({ lesson, session, setPage, isAdmin, practice, onExit, onD
           {hw.passage && <div style={{ fontSize:14.5, lineHeight:1.75, whiteSpace:"pre-line" }}>{hw.passage}</div>}
           {hw.kind === "listening" && canSpeak && !result && (
             <div style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
-              <SubmitBtn disabled={speaking || plays >= 2} onClick={play}>{speaking ? "Playing..." : plays === 0 ? "▶ Play the recording" : plays === 1 ? "▶ Play again" : "No plays left"}</SubmitBtn>
+              <SubmitBtn disabled={speaking || plays >= 2} onClick={play}>{speaking ? t("Playing...") : plays === 0 ? t("▶ Play the recording") : plays === 1 ? t("▶ Play again") : t("No plays left")}</SubmitBtn>
               <span style={{ fontSize:12.5, color:"#6E6C8A" }}>{2 - plays} of 2 plays left. The real test plays once.</span>
             </div>
           )}
-          {showScript && <div style={{ fontSize:13.5, lineHeight:1.7, color:"#55536F", background:"#F7F7FB", borderRadius:12, padding:"10px 14px", marginTop:6 }}><b>Script:</b> {script}</div>}
+          {showScript && <div style={{ fontSize:13.5, lineHeight:1.7, color:"#55536F", background:"#F7F7FB", borderRadius:12, padding:"10px 14px", marginTop:6 }}><b>{t("Script:")}</b> {script}</div>}
         </div>
         {qs.map((q,i) => (
           <div key={i} style={{ background:"white", borderRadius:16, padding:"15px 18px", marginBottom:10, border:"1px solid #ECEBF3" }}>
@@ -1837,7 +1841,7 @@ function HomeworkPage({ lesson, session, setPage, isAdmin, practice, onExit, onD
           </div>
         ))}
         {!result && <button onClick={submit} disabled={saving || answered < qs.length} style={{ width:"100%", padding:14, borderRadius:14, border:"none", fontWeight:800, fontSize:15, background:answered<qs.length?"#E7E6F0":"#5F4FD9", color:answered<qs.length?"#8B8AA6":"white", cursor:answered<qs.length?"not-allowed":"pointer" }}>
-          {saving ? "Submitting..." : answered < qs.length ? `Answer all questions to submit (${qs.length-answered} left)` : `Submit ${label.toLowerCase()}`}
+          {saving ? t("Submitting...") : answered < qs.length ? t("Answer all questions to submit ({n} left)", { n: qs.length-answered }) : t("Submit")}
         </button>}
       </div>
     </div>
@@ -1854,8 +1858,8 @@ function ResultsTable({ modules, progress, submissions }) {
       <div style={{ fontWeight:800, fontSize:13.5, padding:"12px 14px" }}>{m.title}</div>
       <table style={{ width:"100%", borderCollapse:"collapse", minWidth:580 }}>
         <thead><tr style={{ color:"#8B8AA6", fontSize:11, textTransform:"uppercase", letterSpacing:".04em" }}>
-          <th style={{ textAlign:"left", padding:"0 14px 8px", fontWeight:700 }}>Lesson</th>
-          {["Video","Slides","Test","Task","Words","Points"].map(h => <th key={h} style={{ padding:"0 8px 8px", fontWeight:700 }}>{h}</th>)}
+          <th style={{ textAlign:"left", padding:"0 14px 8px", fontWeight:700 }}>{t("Lesson")}</th>
+          {["Video","Slides","Test","Task","Words","Points"].map(h => <th key={h} style={{ padding:"0 8px 8px", fontWeight:700 }}>{t(h)}</th>)}
         </tr></thead>
         <tbody>
           {m.lessons.map(l => {
@@ -1894,11 +1898,11 @@ function Dashboard({ session, modules }) {
   const avg = tests.length ? Math.round(tests.reduce((s,t)=>s+t.best/t.total,0)/tests.length*100) : null;
   return (
     <div style={{ maxWidth:980, margin:"0 auto", padding:"8px 0 40px" }}>
-      <h2 style={{ fontSize:24, fontWeight:800, margin:"0 0 14px" }}>Grades</h2>
+      <h2 style={{ fontSize:24, fontWeight:800, margin:"0 0 14px" }}>{t("Grades")}</h2>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(140px, 1fr))", gap:12, marginBottom:18 }}>
-        {[["Points",totalPts],["Lessons done",`${done}/${allLessons.length}`],["Average test",avg==null?"None yet":`${avg}%`]].map(([l,v])=>(
+        {[["Points",totalPts],["Lessons done",`${done}/${allLessons.length}`],["Average test",avg==null?t("None yet"):`${avg}%`]].map(([l,v])=>(
           <div key={l} style={{ background:"#F7F7FB", borderRadius:16, padding:"14px 16px" }}>
-            <div style={{ fontSize:12, color:"#6E6C8A", fontWeight:600 }}>{l}</div>
+            <div style={{ fontSize:12, color:"#6E6C8A", fontWeight:600 }}>{t(l)}</div>
             <div style={{ fontSize:22, fontWeight:800, marginTop:2 }}>{v}</div>
           </div>
         ))}
@@ -1919,7 +1923,7 @@ function AssignmentsPage({ session, modules, setPage, setCurrentLesson }) {
   const list = (modules||[]).flatMap(m=>m.lessons).filter(l=>l.assignment);
   return (
     <div style={{ maxWidth:860, margin:"0 auto", padding:"8px 0 40px" }}>
-      <h2 style={{ fontSize:24, fontWeight:800, margin:"0 0 14px" }}>Assignments</h2>
+      <h2 style={{ fontSize:24, fontWeight:800, margin:"0 0 14px" }}>{t("Assignments")}</h2>
       {list.map(l => {
         const d = assignmentDone(l, myP[l.id]||{}, subs[l.id]);
         const band = subs[l.id]?.ai?.overall ?? subs[l.id]?.rubric?.overall;
@@ -1929,7 +1933,7 @@ function AssignmentsPage({ session, modules, setPage, setCurrentLesson }) {
             <span style={{ width:36, height:36, borderRadius:12, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", background:d?"#E2F2E6":"white", color:d?"#3F9C5B":"#8B8AA6", fontWeight:800 }}>{d?"✓":"✎"}</span>
             <span style={{ flex:1, minWidth:0 }}>
               <span style={{ display:"block", fontWeight:700, fontSize:14 }}>{cleanTitle(l.title)}</span>
-              <span style={{ display:"block", fontSize:12, color:"#8B8AA6", marginTop:2, textTransform:"capitalize" }}>{HOMEWORK[l.id]?.kind || l.assignment.type}{d?" · submitted":" · not submitted"}{band!=null?` · Band ${band}`:""}{subs[l.id]?.score!=null?` · ${Math.round(subs[l.id].score/subs[l.id].total*100)}%`:""}</span>
+              <span style={{ display:"block", fontSize:12, color:"#8B8AA6", marginTop:2, textTransform:"capitalize" }}>{HOMEWORK[l.id]?.kind || l.assignment.type}{d?` · ${t("submitted")}`:` · ${t("not submitted")}`}{band!=null?` · Band ${band}`:""}{subs[l.id]?.score!=null?` · ${Math.round(subs[l.id].score/subs[l.id].total*100)}%`:""}</span>
             </span>
             <span aria-hidden="true" style={{ color:"#8B8AA6", fontSize:18 }}>›</span>
           </button>
@@ -1964,7 +1968,7 @@ function CertModal({ cert, onClose, canDownload }) {
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"rgba(0,0,0,.72)", zIndex:500, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
       <div onClick={e=>e.stopPropagation()} style={{ background:"white", borderRadius:16, padding:14, maxWidth:"92vw", maxHeight:"90vh", overflow:"auto", boxShadow:"0 20px 60px rgba(0,0,0,.4)" }}>
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, marginBottom:10 }}>
-          <div style={{ fontWeight:800, fontSize:14, color:"#0a0a0a" }}>🎓 IELTS certificate</div>
+          <div style={{ fontWeight:800, fontSize:14, color:"#0a0a0a" }}>{t("🎓 IELTS certificate")}</div>
           <div style={{ display:"flex", gap:8 }}>
             {canDownload && <a href={cert} download="ielts-certificate" style={{ fontSize:12, fontWeight:700, color:"#5F4FD9", textDecoration:"none", padding:"6px 10px", border:"1px solid #dbe6f3", borderRadius:8 }}>Скачать</a>}
             <button onClick={onClose} style={{ fontSize:12, fontWeight:700, color:"#666", border:"1px solid #e5e5e5", borderRadius:8, background:"white", padding:"6px 12px", cursor:"pointer" }}>Закрыть ✕</button>
@@ -2010,13 +2014,13 @@ function Leaderboard({ session, setPage }) {
   return (
     <div style={{ minHeight:"100vh", background:"#fafafa", fontFamily:"inherit" }}>
       <div style={{ background:"white", borderBottom:"1px solid #e5e5e5", padding:"10px 16px", display:"flex", gap:10, alignItems:"center" }}>
-        <button onClick={() => setPage("course")} style={{ padding:"5px 11px", borderRadius:999, border:"1px solid #e5e5e5", background:"white", color:"#0a0a0a", cursor:"pointer", fontWeight:600, fontSize:12 }}>← Back</button>
-        <div style={{ fontWeight:700, fontSize:14 }}>Leaderboard</div>
+        <button onClick={() => setPage("course")} style={{ padding:"5px 11px", borderRadius:999, border:"1px solid #e5e5e5", background:"white", color:"#0a0a0a", cursor:"pointer", fontWeight:600, fontSize:12 }}>{t("← Back")}</button>
+        <div style={{ fontWeight:700, fontSize:14 }}>{t("Leaderboard")}</div>
       </div>
       <div style={{ maxWidth:560, margin:"0 auto", padding:"16px 14px" }}>
         <div style={{ background:"#0a0a0a", borderRadius:12, padding:"14px 16px", color:"white", marginBottom:14 }}>
-          <div style={{ fontSize:14, fontWeight:700, letterSpacing:"0.2px" }}>Top Students</div>
-          <div style={{ fontSize:11, opacity:0.7, marginTop:2 }}>Ranked by IELTS result, then points</div>
+          <div style={{ fontSize:14, fontWeight:700, letterSpacing:"0.2px" }}>{t("Top Students")}</div>
+          <div style={{ fontSize:11, opacity:0.7, marginTop:2 }}>{t("Ranked by IELTS result, then points")}</div>
         </div>
         {rankings.map((r,i)=>{
           const isMe = r.email===session.email;
@@ -2037,7 +2041,7 @@ function Leaderboard({ session, setPage }) {
               <div style={{ textAlign:"right", minWidth:52 }}>
                 {r.band != null
                   ? <><div style={{ fontSize:18, fontWeight:800, color:"#1E7A4F" }}>{fmtBand(r.band)}</div><div style={{ fontSize:9, color:"#888", letterSpacing:"0.3px", textTransform:"uppercase" }}>IELTS</div></>
-                  : <><div style={{ fontSize:16, fontWeight:800, color:"#0a0a0a" }}>{r.pts}</div><div style={{ fontSize:10, color:"#888" }}>pts</div></>}
+                  : <><div style={{ fontSize:16, fontWeight:800, color:"#0a0a0a" }}>{r.pts}</div><div style={{ fontSize:10, color:"#888" }}>{t("pts")}</div></>}
               </div>
             </div>
           );
@@ -2142,9 +2146,9 @@ function CourseTracker({ cfg, editable, onToggleCancel }) {
                   let bg = "transparent", col = "#c7c7c7", deco = "none", weight = 500, title = "";
                   if (isCancelled) { bg = "#f3f4f6"; col = "#b0b0b0"; deco = "line-through"; title = "Отменён — можно вернуть"; }
                   else if (lesson) {
-                    if (isToday) { bg = "#0a0a0a"; col = "white"; weight = 800; title = `Урок ${lesson.n} · сегодня`; }
-                    else if (isPast) { bg = "#e8f3ec"; col = "#1E7A4F"; weight = 800; title = `Урок ${lesson.n} · прошёл`; }
-                    else { bg = "#eaf2fb"; col = "#5F4FD9"; weight = 800; title = `Урок ${lesson.n}`; }
+                    if (isToday) { bg = "#0a0a0a"; col = "white"; weight = 800; title = `${t("Lesson")} ${lesson.n} · ${t("today")}`; }
+                    else if (isPast) { bg = "#e8f3ec"; col = "#1E7A4F"; weight = 800; title = `${t("Lesson")} ${lesson.n} · ${t("done")}`; }
+                    else { bg = "#eaf2fb"; col = "#5F4FD9"; weight = 800; title = `${t("Lesson")} ${lesson.n}`; }
                   }
                   const canCancel = editable && lesson && !isPast && !isCancelled && freeLeft > 0;
                   const canRestore = editable && isCancelled;
@@ -2628,7 +2632,7 @@ function Login({ authError }) {
       if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") {
         setLoading(false); return;
       }
-      setErr("Sign-in failed. Please try again.");
+      setErr(t("Sign-in failed. Please try again."));
       setLoading(false);
     }
   };
@@ -2638,6 +2642,7 @@ function Login({ authError }) {
   return (
     <LoginScene>
       <div className="ls-card">
+        <div style={{ display:"flex", justifyContent:"center", marginBottom:12 }}><LangSwitch dark /></div>
         {shown && <p className="ls-err" role="alert">{shown}</p>}
         <button className="ls-google" onClick={go} disabled={loading}>
           <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -2646,9 +2651,9 @@ function Login({ authError }) {
             <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
             <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
           </svg>
-          {loading ? "Signing in…" : "Continue with Google"}
+          {loading ? t("Signing in…") : t("Continue with Google")}
         </button>
-        <p className="ls-note">Sign in with the Google account your teacher added to the course.</p>
+        <p className="ls-note">{t("Sign in with the Google account your teacher added to the course.")}</p>
       </div>
     </LoginScene>
   );
@@ -2707,17 +2712,17 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
   const hits = q ? (modules||[]).flatMap(m=>m.lessons).filter(l => l.title.toLowerCase().includes(q)).slice(0,6) : [];
   const active = page === "lesson" || page === "realenglish" ? "courses" : page;
   const item = (id, label, icon) => (
-    <button key={id} className={"lms-item" + (active===id ? " on" : "")} aria-current={active===id ? "page" : undefined} onClick={() => go(id)}><Icon name={icon} />{label}</button>
+    <button key={id} className={"lms-item" + (active===id ? " on" : "")} aria-current={active===id ? "page" : undefined} onClick={() => go(id)}><Icon name={icon} />{t(label)}</button>
   );
   const link = (href, label, icon) => (
-    <a key={href} className="lms-item" href={href} target="_blank" rel="noreferrer"><Icon name={icon} />{label}</a>
+    <a key={href} className="lms-item" href={href} target="_blank" rel="noreferrer"><Icon name={icon} />{t(label)}</a>
   );
   return (
     <div className="lms-shell">
       {open && <div className="lms-scrim" onClick={() => setOpen(false)} />}
       <aside className={"lms-side" + (open ? " open" : "")}>
         <button className="lms-logo" onClick={() => go("course")}>IELTS<span>8</span></button>
-        <div className="lms-group">Main menu</div>
+        <div className="lms-group">{t("Main menu")}</div>
         {item("course","Dashboard","home")}
         {item("daily","Daily English","sun")}
         {item("courses","My Courses","courses")}
@@ -2725,7 +2730,7 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
         {item("assignments","Assignments","tasks")}
         {item("dashboard","Grades","grades")}
         {item("leaderboard","Leaderboard","board")}
-        <div className="lms-group">Practice</div>
+        <div className="lms-group">{t("Practice")}</div>
         {item("skeletons","Essay Skeletons","pen")}
         {item("workbook","Writing Workbook","pen")}
         {item("discussion","Discussion American Style","mic")}
@@ -2736,24 +2741,25 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
         {item("psych","Mindset","leaf")}
         {item("admissions","Universities","globe")}
         <div style={{ flex:1, minHeight:16 }} />
-        <div className="lms-group">Settings</div>
+        <div className="lms-group">{t("Settings")}</div>
         {isAdmin && item("admin","Admin","admin")}
-        <button className="lms-item" onClick={logout}><Icon name="logout" />Logout</button>
+        <button className="lms-item" onClick={logout}><Icon name="logout" />{t("Logout")}</button>
       </aside>
       <div className="lms-main">
         <div className="lms-top">
-          <button className="lms-burger" aria-label="Open menu" onClick={() => setOpen(true)}><Icon name="menu" size={22} /></button>
+          <button className="lms-burger" aria-label={t("Open menu")} onClick={() => setOpen(true)}><Icon name="menu" size={22} /></button>
           <div className="lms-search">
             <Icon name="search" size={18} />
-            <input aria-label="Search lessons" placeholder="Search lessons" value={query} onChange={e => setQuery(e.target.value)} />
+            <input aria-label={t("Search lessons")} placeholder={t("Search lessons")} value={query} onChange={e => setQuery(e.target.value)} />
             {q && (
               <div className="lms-hits">
-                {hits.length === 0 && <div style={{ padding:"10px 14px", fontSize:13, color:"#8B8AA6" }}>No lessons found</div>}
+                {hits.length === 0 && <div style={{ padding:"10px 14px", fontSize:13, color:"#8B8AA6" }}>{t("No lessons found")}</div>}
                 {hits.map(l => <button key={l.id} onClick={() => { setCurrentLesson(l); go("lesson"); }}>{cleanTitle(l.title)}</button>)}
               </div>
             )}
           </div>
           <div style={{ flex:1 }} />
+          <LangSwitch />
           <GameBadge points={pts} streak={streak} onClick={() => go("course")} />
           <div className="lms-avatar" title={session.name}>{(session.name||"?").trim().charAt(0).toUpperCase()}</div>
         </div>
@@ -2856,13 +2862,13 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
               <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
                 <span style={{ fontSize:20 }}>📅</span>
                 <div style={{ flex:1, minWidth:150 }}>
-                  <div style={{ fontWeight:800, fontSize:14.5, color:"#0d2540" }}>Your course schedule</div>
-                  <div style={{ fontSize:12, color:"#64748b", marginTop:1 }}>{fmtDay(sch.startISO)} → {fmtDay(sch.endISO)} · {sch.total} уроков · {mySchedule.perWeek}×/нед</div>
+                  <div style={{ fontWeight:800, fontSize:14.5, color:"#0d2540" }}>{t("Your course schedule")}</div>
+                  <div style={{ fontSize:12, color:"#64748b", marginTop:1 }}>{fmtDay(sch.startISO)} → {fmtDay(sch.endISO)} · {t("{n} lessons · {w}× a week", { n: sch.total, w: mySchedule.perWeek })}</div>
                 </div>
-                <button onClick={()=>setSchedOpen(o=>!o)} style={{ padding:"6px 12px", borderRadius:999, border:"1px solid #dbe6f3", background:"white", color:"#5F4FD9", fontWeight:700, fontSize:12, cursor:"pointer" }}>{schedOpen?"Скрыть календарь":"Показать календарь"}</button>
+                <button onClick={()=>setSchedOpen(o=>!o)} style={{ padding:"6px 12px", borderRadius:999, border:"1px solid #dbe6f3", background:"white", color:"#5F4FD9", fontWeight:700, fontSize:12, cursor:"pointer" }}>{schedOpen?t("Hide calendar"):t("Show calendar")}</button>
               </div>
-              {next && <div style={{ fontSize:12.5, color:"#5F4FD9", fontWeight:700, marginTop:8 }}>Ближайший урок {next.n}: {fmtDay(next.date)}</div>}
-              <div style={{ fontSize:12, color:"#1E7A4F", marginTop:6 }}>Вы можете без потерь отменить 3 дня — осталось {freeLeft}. Для отмены напишите преподавателю.</div>
+              {next && <div style={{ fontSize:12.5, color:"#5F4FD9", fontWeight:700, marginTop:8 }}>{t("Next lesson {n}: {d}", { n: next.n, d: fmtDay(next.date) })}</div>}
+              <div style={{ fontSize:12, color:"#1E7A4F", marginTop:6 }}>{t("You can cancel 3 days without losing lessons: {n} left. To cancel, message your teacher.", { n: freeLeft })}</div>
               {schedOpen && <div style={{ marginTop:14 }}><CourseTracker cfg={mySchedule} editable={false} /></div>}
             </div>
           );
@@ -2876,31 +2882,31 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
           const mocks = allLessons.filter(isMock);
           const tasks = allLessons.filter(l => l.assignment);
           const nextUp = mods.flatMap((m,i) => isUnlocked(i) ? m.lessons : []).filter(l => !myProgress[l.id]?.quizDone).slice(0,3);
-          const STEP_NAMES = { video:"the video", slides:"the presentation", test:"the test" };
+          const STEP_NAMES = { video:"the video", slides:"the presentation", test:"the test", assignment:"the assignment", words:"the words", kahoot:"Kahoot" };
           const activity = allLessons.flatMap(l => {
             const lp = myProgress[l.id] || {};
-            const rows = Object.entries(lp.steps||{}).map(([k,v]) => ({ at:v.at, what:`You submitted ${STEP_NAMES[k]||k}`, l }));
-            if (lp.completedAt) rows.push({ at:lp.completedAt, what:"You finished", l });
+            const rows = Object.entries(lp.steps||{}).map(([k,v]) => ({ at:v.at, what:t("You submitted {step}", { step: t(STEP_NAMES[k]||k) }), l }));
+            if (lp.completedAt) rows.push({ at:lp.completedAt, what:t("Lesson finished"), l });
             return rows;
           }).filter(a => a.at).sort((a,b) => b.at.localeCompare(a.at)).slice(0,3);
           const sectionHead = (title, action) => (
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", margin:"0 0 12px" }}>
-              <h3 style={{ margin:0, fontSize:20, fontWeight:800 }}>{title}</h3>
+              <h3 style={{ margin:0, fontSize:20, fontWeight:800 }}>{t(title)}</h3>
               {action}
             </div>
           );
-          const viewAll = (to) => <button onClick={() => setPage(to)} style={{ border:"none", background:"none", color:"#8B8AA6", fontWeight:700, fontSize:14, cursor:"pointer", fontFamily:"inherit" }}>View all ›</button>;
+          const viewAll = (to) => <button onClick={() => setPage(to)} style={{ border:"none", background:"none", color:"#8B8AA6", fontWeight:700, fontSize:14, cursor:"pointer", fontFamily:"inherit" }}>{t("View all ›")}</button>;
           const openLesson = (l) => { setCurrentLesson(l); setPage("lesson"); };
           return (
             <>
               <div className="lms-hero-grid">
                 <div className="lms-hero">
                   <div style={{ position:"relative", zIndex:1, maxWidth:"62%" }}>
-                    <h2 style={{ margin:0, fontSize:26, fontWeight:800, lineHeight:1.3 }}>Hello {session.name}, nice to have you come back!</h2>
+                    <h2 style={{ margin:0, fontSize:26, fontWeight:800, lineHeight:1.3 }}>{t("Hello {name}, nice to have you come back!", { name: session.name })}</h2>
                     <p style={{ margin:"12px 0 16px", fontSize:15, lineHeight:1.55 }}>
-                      {left > 0 ? <>You have <b style={{ textDecoration:"underline" }}>{left} {left===1?"lesson":"lessons"}</b> left on your way to Band 8. So let's start.</> : "You have finished every lesson. Well done!"}
+                      {left > 0 ? t("You have {n} lessons left on your way to Band 8. So let's start.", { n: left }) : t("You have finished every lesson. Well done!")}
                     </p>
-                    <button onClick={() => setPage("courses")} style={{ border:"none", background:"none", color:"white", fontWeight:800, fontSize:15, cursor:"pointer", padding:0, fontFamily:"inherit" }}>View all ›</button>
+                    <button onClick={() => setPage("courses")} style={{ border:"none", background:"none", color:"white", fontWeight:800, fontSize:15, cursor:"pointer", padding:0, fontFamily:"inherit" }}>{t("View all ›")}</button>
                   </div>
                   <svg className="lms-hero-art" viewBox="0 0 300 240" aria-hidden="true">
                     <circle cx="165" cy="125" r="88" fill="#4F41B8"/>
@@ -2914,17 +2920,17 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                   </svg>
                 </div>
                 <div>
-                  {sectionHead("Total Contents", <span style={{ fontSize:12, fontWeight:700, color:"#8B8AA6" }}>{allLessons.length} LESSONS</span>)}
+                  {sectionHead("Total Contents", <span style={{ fontSize:12, fontWeight:700, color:"#8B8AA6" }}>{allLessons.length} {t("LESSONS")}</span>)}
                   <div className="lms-donuts">
                     {[
                       ["Lessons", doneCount, allLessons.length, "#6A5BD6"],
                       ["Tests", count(allLessons,testDone), allLessons.length, "#E8743B"],
                       ["Tasks", count(tasks,taskDone), tasks.length, "#EDAE3E"],
                       ["Mocks", count(mocks,l=>myProgress[l.id]?.quizDone), mocks.length, "#4FAE6A"],
-                    ].map(([label,d,t,c]) => (
+                    ].map(([label,d,tot,c]) => (
                       <div key={label} style={{ background:"#F7F7FB", borderRadius:18, padding:"14px 14px 14px 18px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:8 }}>
-                        <div style={{ fontWeight:800, fontSize:14, lineHeight:1.5 }}>{d}/{t}<br/>{label}</div>
-                        <Donut pct={t ? d/t : 0} color={c} />
+                        <div style={{ fontWeight:800, fontSize:14, lineHeight:1.5 }}>{d}/{tot}<br/>{t(label)}</div>
+                        <Donut pct={tot ? d/tot : 0} color={c} />
                       </div>
                     ))}
                   </div>
@@ -2942,7 +2948,7 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
               <div style={{ margin:"26px 0 0" }}>
                 {sectionHead("My Courses", viewAll("courses"))}
                 <CourseCatalog email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }}
-                  ielts={{ done: doneCount, total: allLessons.length }} onOpen={(id) => setPage(id === "ielts" ? "courses" : id === "real-english" ? "realenglish" : "masterclass")} />
+                  ielts={{ done: doneCount, total: allLessons.length }} locked={isAdmin ? [] : STUDENT_LOCKED_COURSES} onOpen={(id) => setPage(id === "ielts" ? "courses" : id === "real-english" ? "realenglish" : "masterclass")} />
               </div>
 
               <div style={{ margin:"26px 0 0" }}>
@@ -2958,7 +2964,7 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
               <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(320px,1fr))", gap:26, marginTop:26 }}>
                 <div>
                   {sectionHead("Continue Learning", viewAll("courses"))}
-                  {nextUp.length === 0 && <div className="lms-row" style={{ color:"#8B8AA6", fontSize:14 }}>{left > 0 ? "Open the next module in My Courses." : "All lessons are finished."}</div>}
+                  {nextUp.length === 0 && <div className="lms-row" style={{ color:"#8B8AA6", fontSize:14 }}>{left > 0 ? t("Open the next module in My Courses.") : t("All lessons are finished.")}</div>}
                   {nextUp.map(l => (
                     <button key={l.id} className="lms-row" onClick={() => openLesson(l)}>
                       <span className="lms-tile" style={{ color:TC[l.tag]||"#6A5BD6" }}>{(l.tag||"?").charAt(0)}</span>
@@ -2972,12 +2978,12 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                 </div>
                 <div>
                   {sectionHead("Recent Activity", viewAll("dashboard"))}
-                  {activity.length === 0 && <div className="lms-row" style={{ color:"#8B8AA6", fontSize:14 }}>Your submitted steps will appear here.</div>}
+                  {activity.length === 0 && <div className="lms-row" style={{ color:"#8B8AA6", fontSize:14 }}>{t("Your submitted steps will appear here.")}</div>}
                   {activity.map((a,i) => (
                     <button key={i} className="lms-row" onClick={() => openLesson(a.l)}>
                       <span className="lms-tile" style={{ background:"#E2F2E6", color:"#3F9C5B" }}>✓</span>
                       <span style={{ flex:1, minWidth:0 }}>
-                        <span style={{ display:"block", fontSize:13.5, lineHeight:1.35 }}>{a.what} of <b>{cleanTitle(a.l.title)}</b></span>
+                        <span style={{ display:"block", fontSize:13.5, lineHeight:1.35 }}>{a.what} · <b>{cleanTitle(a.l.title)}</b></span>
                         <span style={{ display:"block", fontSize:12, color:"#8B8AA6", marginTop:3 }}>{new Date(a.at).toLocaleString("ru-RU",{ dateStyle:"short", timeStyle:"short" })}</span>
                       </span>
                       <span className="lms-chev" aria-hidden="true">›</span>
@@ -2995,10 +3001,10 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                     { e:"🎯", t:"Goal set", on: !!meta.goal },
                     { e:"🎓", t:"Certified", on: !!cert },
                   ].map(a => (
-                    <span key={a.t} style={{ fontSize:12, fontWeight:700, padding:"5px 10px", borderRadius:999, background:a.on?"#ECE9FB":"white", color:a.on?"#4F41B8":"#9B9AB2", filter:a.on?"none":"grayscale(1)" }}>{a.on?a.e:"🔒"} {a.t}</span>
+                    <span key={a.t} style={{ fontSize:12, fontWeight:700, padding:"5px 10px", borderRadius:999, background:a.on?"#ECE9FB":"white", color:a.on?"#4F41B8":"#9B9AB2", filter:a.on?"none":"grayscale(1)" }}>{a.on?a.e:"🔒"} {t(a.t)}</span>
                   ))}
                 </div>
-                <button onClick={() => setGoalOpen(true)} style={{ border:"none", borderRadius:12, padding:"9px 14px", background:"white", fontWeight:800, fontSize:13, cursor:"pointer", color:"#14123F" }}>🎯 Target: {meta.goal ? `Band ${fmtBand(meta.goal)}` : "set"}</button>
+                <button onClick={() => setGoalOpen(true)} style={{ border:"none", borderRadius:12, padding:"9px 14px", background:"white", fontWeight:800, fontSize:13, cursor:"pointer", color:"#14123F" }}>🎯 {t("Target")}: {meta.goal ? `Band ${fmtBand(meta.goal)}` : t("set")}</button>
               </div>
             </>
           );
@@ -3007,13 +3013,13 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
         {view === "courses" && (
         <div>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
-            <h2 style={{ margin:0, fontSize:24, fontWeight:800, color:"#15225A" }}>My Courses</h2>
-            <div style={{ fontSize:13, fontWeight:700, color:"#2A2680" }}>{doneCount}/{allLessons.length} lessons</div>
+            <h2 style={{ margin:0, fontSize:24, fontWeight:800, color:"#15225A" }}>{t("My Courses")}</h2>
+            <div style={{ fontSize:13, fontWeight:700, color:"#2A2680" }}>{doneCount}/{allLessons.length} {t("lessons")}</div>
           </div>
 
           <div style={{ marginBottom:22 }}>
             <CourseCatalog email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }}
-              ielts={{ done: doneCount, total: allLessons.length }}
+              ielts={{ done: doneCount, total: allLessons.length }} locked={isAdmin ? [] : STUDENT_LOCKED_COURSES}
               onOpen={(id) => id === "ielts" ? document.getElementById("ielts-modules")?.scrollIntoView({ behavior:"smooth" }) : setPage(id === "real-english" ? "realenglish" : "masterclass")} />
           </div>
           <h3 id="ielts-modules" style={{ margin:"0 0 12px", fontSize:18, fontWeight:800, color:"#15225A", scrollMarginTop:80 }}>IELTS Course · B2 → Band 8</h3>
@@ -3035,9 +3041,9 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ fontWeight:800, fontSize:14, color:"#15225A", lineHeight:1.3 }}>{m.title}</div>
                   <div style={{ fontSize:11.5, color: complete?"#8A6414":"#5D5A8C", marginTop:2, fontWeight:600 }}>
-                    {unlocked ? `${lessonsDone}/${m.lessons.length} Completed`
-                      : canUnlockHere ? "🔓 Unlock it with the mock test of the previous module"
-                      : "🔒 Locked"}
+                    {unlocked ? t("{d}/{n} completed", { d: lessonsDone, n: m.lessons.length })
+                      : canUnlockHere ? t("🔓 Unlock it with the mock test of the previous module")
+                      : t("🔒 Locked")}
                     {reflected ? ` · Mock Band ${fmtBand(reflections[m.id].band)}` : ""}
                   </div>
                 </div>
@@ -3052,8 +3058,8 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
                     style={{ display:"flex", alignItems:"center", gap:12, padding:"11px 16px 11px 18px", borderTop:"1px solid #E4E1F8", cursor:"pointer" }}>
                     <span style={{ fontSize:16, flexShrink:0, width:20, textAlign:"center", color: ld?"#C9973A":"#A9A3DA" }}>{ld ? "✓" : "📄"}</span>
                     <div style={{ flex:1, minWidth:0 }}>
-                      <div style={{ fontWeight:600, fontSize:13.5, color:"#15225A", lineHeight:1.35 }}>{`Lesson ${lessonNo(l)}: `}{cleanTitle(l.title)}</div>
-                      <div style={{ fontSize:11, color: ld?"#8A6414":"#5D5A8C", marginTop:2, fontWeight: ld?600:400 }}>{ld ? "Completed" : "Not started"}{lp.points?` · ${lp.points} pts`:""}</div>
+                      <div style={{ fontWeight:600, fontSize:13.5, color:"#15225A", lineHeight:1.35 }}>{`${t("Lesson")} ${lessonNo(l)}: `}{cleanTitle(l.title)}</div>
+                      <div style={{ fontSize:11, color: ld?"#8A6414":"#5D5A8C", marginTop:2, fontWeight: ld?600:400 }}>{ld ? t("Completed") : t("Not started")}{lp.points?` · ${lp.points} ${t("pts")}`:""}</div>
                     </div>
                     <span style={{ fontSize:10, padding:"3px 9px", borderRadius:999, background:l.tag==="Mock"||l.tag==="Final"?"#C9973A":"#2A2680", color:l.tag==="Mock"||l.tag==="Final"?"#15225A":"white", fontWeight:700, flexShrink:0 }}>{l.tag}</span>
                   </div>
@@ -3064,16 +3070,16 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
               {!unlocked && canUnlockHere && (
                 <div style={{ padding:"12px 16px", borderTop:"1px solid #E4E1F8" }}>
                   <button onClick={() => { setReflectMod(prev); setRBand(reflections[prev.id]?.band || 6.5); }}
-                    style={{ padding:"9px 16px", borderRadius:9, border:"none", background:"#C9973A", color:"#15225A", fontWeight:700, fontSize:13, cursor:"pointer" }}>✍️ Пройти mock-тест и открыть</button>
+                    style={{ padding:"9px 16px", borderRadius:9, border:"none", background:"#C9973A", color:"#15225A", fontWeight:700, fontSize:13, cursor:"pointer" }}>{t("✍️ Take the mock test and unlock")}</button>
                 </div>
               )}
 
               {/* reflection gate */}
               {unlocked && complete && !reflected && (
                 <div style={{ padding:"12px 16px", borderTop:"1px solid #E4E1F8", background:"#FBF5E6" }}>
-                  <div style={{ fontSize:12.5, color:"#6F5010", fontWeight:600, marginBottom:8 }}>🛬 Модуль пройден! Запиши mock-балл + короткий отзыв, чтобы открыть следующий.</div>
+                  <div style={{ fontSize:12.5, color:"#6F5010", fontWeight:600, marginBottom:8 }}>{t("🛬 Module complete! Add your mock score and a short review to open the next one.")}</div>
                   <button onClick={() => { setReflectMod(m); setRBand(reflections[m.id]?.band || 6.5); }}
-                    style={{ padding:"9px 16px", borderRadius:9, border:"none", background:"#C9973A", color:"#15225A", fontWeight:700, fontSize:13, cursor:"pointer" }}>✍️ Добавить балл и отзыв</button>
+                    style={{ padding:"9px 16px", borderRadius:9, border:"none", background:"#C9973A", color:"#15225A", fontWeight:700, fontSize:13, cursor:"pointer" }}>{t("✍️ Add score and review")}</button>
                 </div>
               )}
             </div>
@@ -3089,11 +3095,11 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
             style={{ flex:1, borderRadius:22, padding:"16px 18px", cursor: allDone?"pointer":"default",
               background: allDone ? "linear-gradient(135deg,#2A2680,#15225A)" : "#F1EFFC", color: allDone?"white":"#5D5A8C",
               boxShadow: allDone?cloudShadow:"none", border: allDone?"none":"1px dashed #B6AFF0" }}>
-            <div style={{ fontWeight:800, fontSize:15 }}>{cert ? "🎓 Certificate received!" : "🏆 Finish line — your reward"}</div>
+            <div style={{ fontWeight:800, fontSize:15 }}>{cert ? t("🎓 Certificate received!") : t("🏆 Finish line: your reward")}</div>
             <div style={{ fontSize:12, opacity:0.85, marginTop:4 }}>
-              {cert ? `Your IELTS: Band ${fmtBand(cert.band)} · target was Band ${fmtBand(meta.goal)}. Tap to see admissions →`
-                    : allDone ? "All modules done! Tap to upload your IELTS certificate and claim your reward."
-                    : "Complete every module + reflection to unlock. Then upload your IELTS certificate."}
+              {cert ? t("Your IELTS: Band {b} · target was Band {g}. Tap to see admissions →", { b: fmtBand(cert.band), g: fmtBand(meta.goal) })
+                    : allDone ? t("All modules done! Tap to upload your IELTS certificate and claim your reward.")
+                    : t("Complete every module + reflection to unlock. Then upload your IELTS certificate.")}
             </div>
           </div>
         </div>
@@ -3106,14 +3112,14 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
       {goalOpen && (
         <Overlay>
           <div style={{ fontSize:34, textAlign:"center" }}>🎯</div>
-          <h3 style={{ margin:"8px 0 4px", textAlign:"center", fontSize:18 }}>Set your target IELTS band</h3>
-          <p style={{ margin:"0 0 14px", textAlign:"center", fontSize:12.5, color:"#64748b" }}>This is your goal at the start of the journey. We'll compare it to your certificate at the finish.</p>
+          <h3 style={{ margin:"8px 0 4px", textAlign:"center", fontSize:18 }}>{t("Set your target IELTS band")}</h3>
+          <p style={{ margin:"0 0 14px", textAlign:"center", fontSize:12.5, color:"#64748b" }}>{t("This is your goal at the start of the journey. We'll compare it to your certificate at the finish.")}</p>
           <div style={{ display:"flex", flexWrap:"wrap", gap:8, justifyContent:"center", marginBottom:18 }}>
             {BAND_OPTS.map(b => (
               <button key={b} onClick={() => setGoalSel(b)} style={{ padding:"9px 14px", borderRadius:10, border:`2px solid ${goalSel===b?"#5F4FD9":"#e5e5e5"}`, background:goalSel===b?"#5F4FD9":"white", color:goalSel===b?"white":"#0a0a0a", fontWeight:700, cursor:"pointer" }}>{fmtBand(b)}</button>
             ))}
           </div>
-          <button onClick={submitGoal} disabled={saving} style={btnPrimary}>{saving?"Saving…":"Start the journey ✈️"}</button>
+          <button onClick={submitGoal} disabled={saving} style={btnPrimary}>{saving?t("Saving…"):t("Start the journey ✈️")}</button>
         </Overlay>
       )}
 
@@ -3121,18 +3127,18 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
       {reflectMod && (
         <Overlay onClose={() => setReflectMod(null)}>
           <div style={{ fontSize:32, textAlign:"center" }}>🛬</div>
-          <h3 style={{ margin:"6px 0 2px", textAlign:"center", fontSize:17 }}>Module reflection</h3>
+          <h3 style={{ margin:"6px 0 2px", textAlign:"center", fontSize:17 }}>{t("Module reflection")}</h3>
           <p style={{ margin:"0 0 12px", textAlign:"center", fontSize:12, color:"#64748b" }}>{reflectMod.title}</p>
-          <label style={lblStyle}>Your mock-test IELTS score</label>
+          <label style={lblStyle}>{t("Your mock-test IELTS score")}</label>
           <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:12 }}>
             {BAND_OPTS.map(b => (
               <button key={b} onClick={() => setRBand(b)} style={{ padding:"7px 11px", borderRadius:8, border:`2px solid ${rBand===b?"#B8620A":"#e5e5e5"}`, background:rBand===b?"#B8620A":"white", color:rBand===b?"white":"#0a0a0a", fontWeight:700, fontSize:13, cursor:"pointer" }}>{fmtBand(b)}</button>
             ))}
           </div>
-          <label style={lblStyle}>Short review (required)</label>
-          <textarea value={rReview} onChange={e=>setRReview(e.target.value)} rows={4} placeholder="What did you learn? What was hard? How do you feel about your mock result?"
+          <label style={lblStyle}>{t("Short review (required)")}</label>
+          <textarea value={rReview} onChange={e=>setRReview(e.target.value)} rows={4} placeholder={t("What did you learn? What was hard? How do you feel about your mock result?")}
             style={{ width:"100%", padding:"10px 12px", borderRadius:10, border:"2px solid #e5e5e5", fontSize:13, boxSizing:"border-box", resize:"vertical", marginBottom:14, fontFamily:"inherit" }} />
-          <button onClick={submitReflection} disabled={saving || !rReview.trim()} style={{ ...btnPrimary, background: rReview.trim()?"#B8620A":"#e5e5e5", color: rReview.trim()?"white":"#999" }}>{saving?"Saving…":"Save & unlock next module →"}</button>
+          <button onClick={submitReflection} disabled={saving || !rReview.trim()} style={{ ...btnPrimary, background: rReview.trim()?"#B8620A":"#e5e5e5", color: rReview.trim()?"white":"#999" }}>{saving?t("Saving…"):t("Save & unlock next module →")}</button>
         </Overlay>
       )}
 
@@ -3140,31 +3146,31 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
       {rewardOpen && (
         <Overlay onClose={() => setRewardOpen(false)}>
           <div style={{ fontSize:42, textAlign:"center" }}>🏆</div>
-          <h3 style={{ margin:"6px 0 2px", textAlign:"center", fontSize:19 }}>Congratulations, {session.name}!</h3>
-          <p style={{ margin:"0 0 14px", textAlign:"center", fontSize:12.5, color:"#64748b" }}>You reached the finish line. Upload your real IELTS certificate to claim your reward.</p>
+          <h3 style={{ margin:"6px 0 2px", textAlign:"center", fontSize:19 }}>{t("Congratulations, {name}!", { name: session.name })}</h3>
+          <p style={{ margin:"0 0 14px", textAlign:"center", fontSize:12.5, color:"#64748b" }}>{t("You reached the finish line. Upload your real IELTS certificate to claim your reward.")}</p>
           {!cert ? (
             <>
-              <label style={lblStyle}>Upload IELTS certificate (PDF / image)</label>
+              <label style={lblStyle}>{t("Upload IELTS certificate (PDF / image)")}</label>
               <input type="file" accept="image/*,.pdf" onChange={e=>setCertFile(e.target.files?.[0]?.name || "")}
                 style={{ width:"100%", marginBottom:12, fontSize:12 }} />
-              <label style={lblStyle}>Your actual overall band</label>
+              <label style={lblStyle}>{t("Your actual overall band")}</label>
               <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:14 }}>
                 {BAND_OPTS.map(b => (
                   <button key={b} onClick={() => setCertBand(b)} style={{ padding:"7px 11px", borderRadius:8, border:`2px solid ${certBand===b?"#5F4FD9":"#e5e5e5"}`, background:certBand===b?"#5F4FD9":"white", color:certBand===b?"white":"#0a0a0a", fontWeight:700, fontSize:13, cursor:"pointer" }}>{fmtBand(b)}</button>
                 ))}
               </div>
-              <button onClick={submitCert} disabled={saving} style={btnPrimary}>{saving?"Saving…":"🎁 Claim reward"}</button>
+              <button onClick={submitCert} disabled={saving} style={btnPrimary}>{saving?t("Saving…"):t("🎁 Claim reward")}</button>
             </>
           ) : (
             <>
               <div style={{ display:"flex", gap:10, justifyContent:"center", margin:"4px 0 14px" }}>
-                <div style={{ background:"#eef4fd", borderRadius:12, padding:"12px 18px", textAlign:"center" }}><div style={{ fontSize:11, color:"#64748b" }}>Target</div><div style={{ fontSize:22, fontWeight:800, color:"#5F4FD9" }}>{fmtBand(meta.goal)}</div></div>
-                <div style={{ background: cert.band>=meta.goal?"#e2ece5":"#fdf0e0", borderRadius:12, padding:"12px 18px", textAlign:"center" }}><div style={{ fontSize:11, color:"#64748b" }}>Achieved</div><div style={{ fontSize:22, fontWeight:800, color: cert.band>=meta.goal?"#1E7A4F":"#B8620A" }}>{fmtBand(cert.band)}</div></div>
+                <div style={{ background:"#eef4fd", borderRadius:12, padding:"12px 18px", textAlign:"center" }}><div style={{ fontSize:11, color:"#64748b" }}>{t("Target")}</div><div style={{ fontSize:22, fontWeight:800, color:"#5F4FD9" }}>{fmtBand(meta.goal)}</div></div>
+                <div style={{ background: cert.band>=meta.goal?"#e2ece5":"#fdf0e0", borderRadius:12, padding:"12px 18px", textAlign:"center" }}><div style={{ fontSize:11, color:"#64748b" }}>{t("Achieved")}</div><div style={{ fontSize:22, fontWeight:800, color: cert.band>=meta.goal?"#1E7A4F":"#B8620A" }}>{fmtBand(cert.band)}</div></div>
               </div>
               <p style={{ textAlign:"center", fontSize:13, color:"#0a0a0a", margin:"0 0 14px", fontWeight:600 }}>
-                {cert.band>=meta.goal ? "🌟 Goal achieved! Outstanding work." : "Great effort — you're close. Keep pushing!"}
+                {cert.band>=meta.goal ? t("🌟 Goal achieved! Outstanding work.") : t("Great effort, you're close. Keep pushing!")}
               </p>
-              <button onClick={() => { setRewardOpen(false); setPage("admissions"); }} style={btnPrimary}>✈️ Open Admissions Alley →</button>
+              <button onClick={() => { setRewardOpen(false); setPage("admissions"); }} style={btnPrimary}>{t("✈️ Open Admissions Alley →")}</button>
             </>
           )}
         </Overlay>
@@ -3199,7 +3205,7 @@ const MOTIVATION = [
   "Mistakes are proof that you are trying.",
   "One page a day becomes fluency.",
 ];
-const pickMotivation = (id) => { let h=0; const s=String(id); for (let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return MOTIVATION[h % MOTIVATION.length]; };
+const pickMotivation = (id) => { let h=0; const s=String(id); for (let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return t(MOTIVATION[h % MOTIVATION.length]); };
 
 // Turn a Slides/PDF/Doc/Office URL into an embeddable preview src.
 function embedSrc(url) {
@@ -3381,9 +3387,9 @@ function VideoStep({ mat, questions, saved, canSubmit, onSubmit }) {
         {yt && !ytFailed && <div style={{ width:"100%", height:"100%" }}><div ref={ytBox} /></div>}
         {yt && ytFailed && (
           <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12, padding:20, textAlign:"center", color:"white" }}>
-            <div style={{ fontSize:15, fontWeight:700 }}>This video cannot play on this page.</div>
-            <a href={`https://www.youtube.com/watch?v=${yt}`} target="_blank" rel="noreferrer" style={{ background:"#C9973A", color:"#15225A", padding:"10px 18px", borderRadius:12, fontWeight:800, textDecoration:"none" }}>Watch on YouTube</a>
-            <div style={{ fontSize:13, opacity:.85 }}>Then answer the questions below.</div>
+            <div style={{ fontSize:15, fontWeight:700 }}>{t("This video cannot play on this page.")}</div>
+            <a href={`https://www.youtube.com/watch?v=${yt}`} target="_blank" rel="noreferrer" style={{ background:"#C9973A", color:"#15225A", padding:"10px 18px", borderRadius:12, fontWeight:800, textDecoration:"none" }}>{t("Watch on YouTube")}</a>
+            <div style={{ fontSize:13, opacity:.85 }}>{t("Then answer the questions below.")}</div>
           </div>
         )}
         {!controllable && !yt && <iframe title={mat.title||"Lesson video"} src={embedSrc(mat.url)} allowFullScreen frameBorder="0" style={{ width:"100%", height:"100%", display:"block" }} />}
@@ -3395,7 +3401,7 @@ function VideoStep({ mat, questions, saved, canSubmit, onSubmit }) {
               <QuestionInput q={open} value={answers[pending]} reviewed={answers[pending] !== undefined} onChange={v => setAnswers(a => ({ ...a, [pending]: v }))} />
               {answers[pending] !== undefined && (
                 <button onClick={resume} style={{ marginTop:12, width:"100%", padding:11, borderRadius:12, border:"none", background:"#5F4FD9", color:"white", fontWeight:800, cursor:"pointer" }}>
-                  {isCorrect(open, answers[pending]) ? "Correct! Continue the video" : "Not quite. Continue the video"}
+                  {isCorrect(open, answers[pending]) ? t("Correct! Continue the video") : t("Not quite. Continue the video")}
                 </button>
               )}
             </div>
@@ -3412,12 +3418,12 @@ function VideoStep({ mat, questions, saved, canSubmit, onSubmit }) {
 
       <div style={{ display:"flex", alignItems:"center", gap:12, marginTop:14, flexWrap:"wrap" }}>
         <div style={{ flex:1, minWidth:180, fontSize:13, color:"#6E6C8A", lineHeight:1.45 }}>
-          {saved ? (saved.count ? `Submitted: ${saved.correct} of ${saved.count} correct.` : "Submitted.")
-            : !questions.length ? "Watch the video, then submit this step."
-            : controllable ? `The video stops ${questions.length} times for a question. Answered: ${Object.keys(answers).length} of ${questions.length}.`
-            : `Answer the questions while you watch. Answered: ${Object.keys(answers).length} of ${questions.length}.`}
+          {saved ? (saved.count ? t("Submitted: {c} of {n} correct.", { c: saved.correct, n: saved.count }) : t("Submitted."))
+            : !questions.length ? t("Watch the video, then submit this step.")
+            : controllable ? t("The video stops {n} times for a question. Answered: {a} of {n}.", { n: questions.length, a: Object.keys(answers).length })
+            : t("Answer the questions while you watch. Answered: {a} of {n}.", { n: questions.length, a: Object.keys(answers).length })}
         </div>
-        {!saved && canSubmit && <SubmitBtn disabled={!allAnswered || saving} onClick={submit}>{saving ? "Submitting..." : "Submit video"}</SubmitBtn>}
+        {!saved && canSubmit && <SubmitBtn disabled={!allAnswered || saving} onClick={submit}>{saving ? t("Submitting...") : t("Submit video")}</SubmitBtn>}
       </div>
     </div>
   );
@@ -3446,10 +3452,10 @@ function DeckStep({ lesson, saved, canSubmit, onSubmit }) {
         style={{ width:"100%", aspectRatio:"16 / 10", display:"block", borderRadius:16, background:"#100E35" }} />
       <div style={{ display:"flex", alignItems:"center", gap:12, marginTop:14, flexWrap:"wrap" }}>
         <div style={{ flex:1, minWidth:180, fontSize:13, color:"#6E6C8A", lineHeight:1.45 }}>
-          {saved ? "Submitted." : reachedEnd ? "You reached the last slide." : `Go through all the slides to submit.${slide.total ? ` Slide ${slide.slide} of ${slide.total}.` : ""}`}{" "}
-          <a href={src} target="_blank" rel="noreferrer" style={{ color:"#5F4FD9", fontWeight:700 }}>Open in a new tab</a>
+          {saved ? t("Submitted.") : reachedEnd ? t("You reached the last slide.") : `${t("Go through all the slides to submit.")}${slide.total ? ` ${t("Slide {a} of {n}.", { a: slide.slide, n: slide.total })}` : ""}`}{" "}
+          <a href={src} target="_blank" rel="noreferrer" style={{ color:"#5F4FD9", fontWeight:700 }}>{t("Open in a new tab")}</a>
         </div>
-        {!saved && canSubmit && <SubmitBtn disabled={!reachedEnd || saving} onClick={submit}>{saving ? "Submitting..." : "Submit presentation"}</SubmitBtn>}
+        {!saved && canSubmit && <SubmitBtn disabled={!reachedEnd || saving} onClick={submit}>{saving ? t("Submitting...") : t("Submit presentation")}</SubmitBtn>}
       </div>
     </div>
   );
@@ -3467,7 +3473,7 @@ function ExtraDecks({ decks }) {
   const [open, setOpen] = useState(null);
   return (
     <div style={{ marginTop:18, borderTop:"1px solid #ECEBF3", paddingTop:14 }}>
-      <div style={{ fontWeight:800, fontSize:15, marginBottom:8 }}>Extra presentations</div>
+      <div style={{ fontWeight:800, fontSize:15, marginBottom:8 }}>{t("Extra presentations")}</div>
       <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
         {decks.map(d => (
           <button key={d.file} aria-pressed={open===d.file} onClick={() => setOpen(open===d.file ? null : d.file)} style={{ padding:"8px 14px", borderRadius:999, border:"none", cursor:"pointer", fontFamily:"inherit", fontSize:13, fontWeight:700, background:open===d.file?"#5F4FD9":"#F1EFFC", color:open===d.file?"white":"#14123F" }}>{d.title}</button>
@@ -3476,7 +3482,7 @@ function ExtraDecks({ decks }) {
       {open && (
         <div style={{ marginTop:12 }}>
           <iframe key={open} title={decks.find(d => d.file===open).title} src={`/decks/extra/${open}.html`} allowFullScreen frameBorder="0" style={{ width:"100%", aspectRatio:"16 / 10", display:"block", borderRadius:16, background:"#100E35" }} />
-          <a href={`/decks/extra/${open}.html`} target="_blank" rel="noreferrer" style={{ display:"inline-block", marginTop:8, fontSize:13, color:"#5F4FD9", fontWeight:700 }}>Open in a new tab</a>
+          <a href={`/decks/extra/${open}.html`} target="_blank" rel="noreferrer" style={{ display:"inline-block", marginTop:8, fontSize:13, color:"#5F4FD9", fontWeight:700 }}>{t("Open in a new tab")}</a>
         </div>
       )}
     </div>
@@ -3543,7 +3549,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
 
   const [openToast, setOpenToast] = useState("");
   const [party, setParty] = useState(null); // { gain, big } while confetti plays
-  const toast = (t) => { setOpenToast(t); setTimeout(() => setOpenToast(""), 2600); };
+  const toast = (msg) => { setOpenToast(msg); setTimeout(() => setOpenToast(""), 2600); };
 
   // Finishing every step completes the lesson, which is what unlocks the next module.
   const DONE_POINTS = 30;
@@ -3557,7 +3563,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
       const updated = { ...lpc, quizDone:true, points:(lpc.points||0)+DONE_POINTS, completedAt:new Date().toISOString() };
       await FB.setProgress(session.email, { [lesson.id]: updated });
       setMyProgress(prev => ({ ...prev, [lesson.id]: updated }));
-      toast(`+${DONE_POINTS} pts · lesson completed!`);
+      toast(`+${DONE_POINTS} ${t("pts")} · ${t("lesson completed!")}`);
     })().catch(() => { finishing.current = false; });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, allStepsDone, lp.quizDone, isAdmin, lesson.id, session.email]);
@@ -3571,7 +3577,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
       window.dispatchEvent(new Event("ielts8:progress"));
       // Other steps move on to the next open one. The optional Words step stays put so the student sees the saved result.
       setActiveStep(key === "words" || key === "kahoot" ? key : null);
-      toast(gain ? `Submitted · +${gain} pts` : "Submitted");
+      toast(gain ? `${t("Submitted")} · +${gain} ${t("pts")}` : t("Submitted"));
     } catch (e) { alert("Could not submit: " + e.message); }
   };
 
@@ -3620,7 +3626,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
       const updated = { ...lpc, openedMaterials: [...opened, mat.id], points: (lpc.points||0) + OPEN_POINTS };
       await FB.setProgress(session.email, { [lesson.id]: updated });
       setMyProgress(prev => ({ ...prev, [lesson.id]: updated }));
-      toast(`+${OPEN_POINTS} pts · material opened`);
+      toast(`+${OPEN_POINTS} ${t("pts")} · ${t("material opened")}`);
     } catch(e) {}
   };
 
@@ -3644,7 +3650,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
             <div style={{ fontSize:12, color:"#8B8AA6", marginTop:1, textTransform:"capitalize" }}>{mat.type}{mat===lessonVideo?" · lesson video":""}{opened ? " · opened" : ` · +${OPEN_POINTS} pts`}</div>
           </div>
           <a href={mat.url} target="_blank" rel="noreferrer" onClick={() => awardOpen(mat)}
-            style={{ padding:"7px 14px", borderRadius:999, background:"#5F4FD9", color:"white", textDecoration:"none", fontSize:12.5, fontWeight:700, flexShrink:0 }}>Open</a>
+            style={{ padding:"7px 14px", borderRadius:999, background:"#5F4FD9", color:"white", textDecoration:"none", fontSize:12.5, fontWeight:700, flexShrink:0 }}>{t("Open")}</a>
           {isAdmin && <button aria-label={`Delete ${mat.title}`} onClick={() => deleteMaterial(mat.id)} style={{ width:30, height:30, borderRadius:10, border:"none", background:"#F4F4F8", color:"#8B8AA6", cursor:"pointer", flexShrink:0, fontSize:13 }}>✕</button>}
         </div>
         {isYt && mat!==lessonVideo && (
@@ -3663,19 +3669,19 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
 
   return (
     <div style={{ maxWidth:1040, margin:"0 auto", padding:"4px 0 40px" }}>
-      <button onClick={() => setPage("courses")} style={{ border:"none", background:"none", color:"#6E6C8A", fontWeight:700, fontSize:13, cursor:"pointer", padding:0, marginBottom:8, fontFamily:"inherit" }}>← My Courses</button>
+      <button onClick={() => setPage("courses")} style={{ border:"none", background:"none", color:"#6E6C8A", fontWeight:700, fontSize:13, cursor:"pointer", padding:0, marginBottom:8, fontFamily:"inherit" }}>{t("← My Courses")}</button>
       <div style={{ display:"flex", alignItems:"flex-start", gap:10, marginBottom:16, flexWrap:"wrap" }}>
         <div style={{ flex:1, minWidth:220 }}>
-          <h2 style={{ margin:0, fontSize:22, fontWeight:800, lineHeight:1.25 }}>{`Lesson ${lessonNo(lesson)}: `}{cleanTitle(lesson.title)}</h2>
-          <div style={{ fontSize:13, color:"#6E6C8A", marginTop:4 }}>{lp.quizDone ? "Lesson completed" : pickMotivation(lesson.id)}{lp.points ? ` · ${lp.points} pts` : ""}</div>
+          <h2 style={{ margin:0, fontSize:22, fontWeight:800, lineHeight:1.25 }}>{`${t("Lesson")} ${lessonNo(lesson)}: `}{cleanTitle(lesson.title)}</h2>
+          <div style={{ fontSize:13, color:"#6E6C8A", marginTop:4 }}>{lp.quizDone ? t("Lesson completed") : pickMotivation(lesson.id)}{lp.points ? ` · ${lp.points} ${t("pts")}` : ""}</div>
         </div>
         <span style={{ fontSize:11, padding:"4px 11px", borderRadius:999, background:TC[lesson.tag]||"#94a3b8", color:TT(lesson.tag), fontWeight:700, flexShrink:0 }}>{lesson.tag}</span>
       </div>
 
       {lesson.guideUrl && (
         <a href={lesson.guideUrl} target="_blank" rel="noreferrer" style={{ display:"flex", alignItems:"center", gap:12, textDecoration:"none", background:"#14123F", color:"white", borderRadius:14, padding:"12px 16px", marginBottom:14 }}>
-          <span style={{ flex:1, minWidth:0, fontWeight:700, fontSize:14 }}>Open Interactive Writing Guide</span>
-          <span style={{ fontSize:13, fontWeight:700 }}>Open ↗</span>
+          <span style={{ flex:1, minWidth:0, fontWeight:700, fontSize:14 }}>{t("Open Interactive Writing Guide")}</span>
+          <span style={{ fontSize:13, fontWeight:700 }}>{t("Open ↗")}</span>
         </a>
       )}
 
@@ -3687,15 +3693,15 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
           return (
             <button key={s.key} disabled={locked} aria-current={on ? "step" : undefined} onClick={() => setActiveStep(s.key)}
               style={{ padding:"10px 8px", borderRadius:14, border:`2px solid ${on?"#5F4FD9":"transparent"}`, background:s.done?"#E9F6EC":on?"#F1EFFC":"#F7F7FB", color:locked?"#A9A8BD":"#14123F", cursor:locked?"not-allowed":"pointer", fontWeight:700, fontSize:13, fontFamily:"inherit", minWidth:0 }}>
-              <span style={{ display:"block", fontSize:11.5, color:s.done?"#3F9C5B":locked?"#A9A8BD":"#5F4FD9", fontWeight:800 }}>{s.key==="results"?"Summary":s.done?"✓ Submitted":locked?"🔒 Locked":s.optional?"Optional":`Step ${i+1}`}</span>
-              <span style={{ display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{s.label}</span>
+              <span style={{ display:"block", fontSize:11.5, color:s.done?"#3F9C5B":locked?"#A9A8BD":"#5F4FD9", fontWeight:800 }}>{s.key==="results"?t("Summary"):s.done?t("✓ Submitted"):locked?t("🔒 Locked"):s.optional?t("Optional"):`${t("Step")} ${i+1}`}</span>
+              <span style={{ display:"block", overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{t(s.label)}</span>
             </button>
           );
         })}
       </div>
 
       <div style={{ background:"white", border:"1px solid #ECEBF3", borderRadius:20, padding:16, marginBottom:20 }}>
-        {!loaded && <div style={{ padding:30, textAlign:"center", color:"#8B8AA6" }}>Loading the lesson...</div>}
+        {!loaded && <div style={{ padding:30, textAlign:"center", color:"#8B8AA6" }}>{t("Loading the lesson...")}</div>}
         {loaded && current==="video" && lessonVideo && (
           <VideoStep key={lessonVideo.id} mat={lessonVideo} questions={vQuestions} saved={stepsDone.video} canSubmit={!isAdmin}
             onSubmit={(correct, count) => submitStep("video", { correct, count }, correct * VIDEO_POINTS)} />
@@ -3708,10 +3714,10 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
         )}
         {loaded && current==="test" && (
           <div style={{ padding:"10px 6px" }}>
-            <h3 style={{ margin:"0 0 6px", fontSize:18, fontWeight:800 }}>Lesson test</h3>
-            <p style={{ margin:"0 0 14px", fontSize:14, color:"#55536F", lineHeight:1.55 }}>{testQuestions(lesson).length} questions, 30 minutes. Answer every question, then submit to see your score and the correct answers.</p>
-            {testSaved && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>Last result: {Math.round(testSaved.score/testSaved.total*100)}% · Best: {Math.round(testSaved.best/testSaved.total*100)}% · Attempts: {testSaved.attempts}</div>}
-            <SubmitBtn onClick={() => setPage("quiz")}>{testSaved ? "Retake the test" : isAdmin ? "Preview the test" : "Start the test"}</SubmitBtn>
+            <h3 style={{ margin:"0 0 6px", fontSize:18, fontWeight:800 }}>{t("Lesson test")}</h3>
+            <p style={{ margin:"0 0 14px", fontSize:14, color:"#55536F", lineHeight:1.55 }}>{t("{n} questions, 30 minutes. Answer every question, then submit to see your score and the correct answers.", { n: testQuestions(lesson).length })}</p>
+            {testSaved && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>{t("Last result")}: {Math.round(testSaved.score/testSaved.total*100)}% · {t("Best")}: {Math.round(testSaved.best/testSaved.total*100)}% · {t("Attempts")}: {testSaved.attempts}</div>}
+            <SubmitBtn onClick={() => setPage("quiz")}>{testSaved ? t("Retake the test") : isAdmin ? t("Preview the test") : t("Start the test")}</SubmitBtn>
           </div>
         )}
         {loaded && current==="words" && LESSON_WORDS[lesson.id] && (() => {
@@ -3739,27 +3745,27 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
           const stepDone = steps[currentIdx].done;
           return (
             <div style={{ padding:"10px 6px" }}>
-              <h3 style={{ margin:"0 0 6px", fontSize:18, fontWeight:800 }}>Homework{hw ? `: ${hw.kind}` : ""}</h3>
-              <p style={{ margin:"0 0 14px", fontSize:14, color:"#55536F", lineHeight:1.6, whiteSpace:"pre-line" }}>{hw ? `${hw.title}. ${hw.intro} ${hw.questions.length} questions, marked automatically.` : cleanTitle(lesson.assignment.prompt)}</p>
-              {submission?.score != null && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>Last result: {Math.round(submission.score/submission.total*100)}%</div>}
-              {submission?.ai && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>AI estimate: Band {Number(submission.ai.overall).toFixed(1)}</div>}
-              {!submission?.ai && submission?.rubric?.overall != null && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>Self-assessed Band {submission.rubric.overall}</div>}
+              <h3 style={{ margin:"0 0 6px", fontSize:18, fontWeight:800 }}>{t("Homework")}{hw ? `: ${hw.kind}` : ""}</h3>
+              <p style={{ margin:"0 0 14px", fontSize:14, color:"#55536F", lineHeight:1.6, whiteSpace:"pre-line" }}>{hw ? `${hw.title}. ${hw.intro} ${t("{n} questions, marked automatically.", { n: hw.questions.length })}` : cleanTitle(lesson.assignment.prompt)}</p>
+              {submission?.score != null && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>{t("Last result")}: {Math.round(submission.score/submission.total*100)}%</div>}
+              {submission?.ai && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>{t("AI estimate")}: Band {Number(submission.ai.overall).toFixed(1)}</div>}
+              {!submission?.ai && submission?.rubric?.overall != null && <div style={{ background:"#E9F6EC", color:"#1D5E31", borderRadius:12, padding:"10px 14px", fontWeight:700, fontSize:14, marginBottom:14 }}>{t("Self-assessed")} Band {submission.rubric.overall}</div>}
               {sk && <div style={{ marginBottom:16 }}><SkeletonCard sk={sk} /></div>}
-              <SubmitBtn onClick={() => setPage("assignment")}>{stepDone ? "Open: review or retry" : hw ? "Start the homework" : "Write and submit"}</SubmitBtn>
+              <SubmitBtn onClick={() => setPage("assignment")}>{stepDone ? t("Open: review or retry") : hw ? t("Start the homework") : t("Write and submit")}</SubmitBtn>
             </div>
           );
         })()}
         {loaded && steps[currentIdx]?.done && currentIdx < steps.length-1 && (
           <div style={{ textAlign:"right", marginTop:12 }}>
-            <button onClick={() => setActiveStep(steps[currentIdx+1].key)} style={{ border:"none", background:"none", color:"#5F4FD9", fontWeight:800, fontSize:14, cursor:"pointer", fontFamily:"inherit" }}>Next step: {steps[currentIdx+1].label} →</button>
+            <button onClick={() => setActiveStep(steps[currentIdx+1].key)} style={{ border:"none", background:"none", color:"#5F4FD9", fontWeight:800, fontSize:14, cursor:"pointer", fontFamily:"inherit" }}>{t("Next step")}: {t(steps[currentIdx+1].label)} →</button>
           </div>
         )}
       </div>
 
       {PRACTICE[lesson.id] && (
         <div style={{ background:"white", border:"1px solid #ECEBF3", borderRadius:20, padding:16, marginBottom:20 }}>
-          <div style={{ fontWeight:800, fontSize:16, marginBottom:4 }}>Practice recordings</div>
-          <div style={{ fontSize:13, color:"#6E6C8A", marginBottom:12 }}>Extra listening with 10 questions each, marked automatically. Try them as many times as you like.</div>
+          <div style={{ fontWeight:800, fontSize:16, marginBottom:4 }}>{t("Practice recordings")}</div>
+          <div style={{ fontSize:13, color:"#6E6C8A", marginBottom:12 }}>{t("Extra listening with 10 questions each, marked automatically. Try them as many times as you like.")}</div>
           {PRACTICE[lesson.id].map(p => (
             <button key={p.title} onClick={() => openPractice(p)} style={{ display:"flex", alignItems:"center", gap:12, width:"100%", textAlign:"left", background:"#F7F7FB", border:"none", borderRadius:14, padding:"12px 16px", marginBottom:8, cursor:"pointer", fontFamily:"inherit", color:"#14123F" }}>
               <span style={{ flex:1, fontWeight:700, fontSize:14 }}>{p.title}</span>
@@ -3775,7 +3781,7 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
 
       {lesson.mockLink && (
         <button onClick={() => openLesson(lesson.mockLink)} style={{ display:"flex", alignItems:"center", gap:12, width:"100%", textAlign:"left", background:"#F1EFFC", border:"none", borderRadius:16, padding:"14px 18px", marginBottom:20, cursor:"pointer", fontFamily:"inherit", color:"#14123F" }}>
-          <span style={{ flex:1, fontWeight:800, fontSize:14.5 }}>Practise under test conditions: Mock Test 1</span>
+          <span style={{ flex:1, fontWeight:800, fontSize:14.5 }}>{t("Practise under test conditions: Mock Test 1")}</span>
           <span aria-hidden="true" style={{ color:"#5F4FD9", fontSize:18 }}>›</span>
         </button>
       )}
@@ -3812,14 +3818,14 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
 
       {extraMaterials.length > 0 && (
         <>
-          <h3 style={{ margin:"0 0 12px", fontSize:18, fontWeight:800 }}>More materials</h3>
+          <h3 style={{ margin:"0 0 12px", fontSize:18, fontWeight:800 }}>{t("More materials")}</h3>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))", gap:16, alignItems:"start" }}>
             {SECTIONS.map(sec => {
               const items = extraMaterials.filter(m => (m.section||"topic")===sec.key);
               if (!items.length) return null;
               return (
                 <div key={sec.key}>
-                  <div style={{ padding:"8px 13px", borderRadius:12, background:sec.bg, color:sec.accent, fontWeight:800, fontSize:13.5, marginBottom:10 }}>{sec.label}</div>
+                  <div style={{ padding:"8px 13px", borderRadius:12, background:sec.bg, color:sec.accent, fontWeight:800, fontSize:13.5, marginBottom:10 }}>{t(sec.label)}</div>
                   {items.map(renderMat)}
                 </div>
               );
@@ -4355,6 +4361,7 @@ function SpeakingWorld({ session, logout, setPage, isAdmin }) {
 const spkBtn = (bg,c) => ({ padding:"9px 15px", borderRadius:999, border:"none", background:bg, color:c, fontWeight:800, fontSize:13, cursor:"pointer" });
 
 export default function App() {
+  useLang();
   const [session, setSession] = useState(getSession);
   const [page, setPage] = useState("course");
   const [currentLesson, setCurrentLesson] = useState(null);
@@ -4363,6 +4370,8 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [authLoading, setAuthLoading] = useState(true);
   const [authError, setAuthError] = useState("");
+  // Students cannot select, copy or print course content; the teacher can.
+  useCopyGuard(!!session && session.email !== ADMIN_EMAIL);
 
   useEffect(() => {
     const load = async () => {
@@ -4388,9 +4397,9 @@ export default function App() {
       } catch (e) {
         saveSession(null); setSession(null);
         setAuthError(
-          e.message === "no-access" ? "No access. Ask your teacher to add your email." :
-          e.message === "revoked" ? "Your access has been revoked. Contact your teacher." :
-          "Sign-in error. Please try again."
+          e.message === "no-access" ? t("No access. Ask your teacher to add your email.") :
+          e.message === "revoked" ? t("Your access has been revoked. Contact your teacher.") :
+          t("Sign-in error. Please try again.")
         );
         await signOut(auth);
       }
@@ -4404,7 +4413,7 @@ export default function App() {
   if (loading || authLoading) return (
     <div style={{ minHeight:"100vh", display:"flex", alignItems:"center", justifyContent:"center", background:"linear-gradient(135deg,#0a0a0a,#0a0a0a)", fontFamily:"sans-serif" }}>
       <div style={{ color:"white", textAlign:"center" }}>
-        <div style={{ fontSize:48, marginBottom:16 }}>Loading...</div>
+        <div style={{ fontSize:48, marginBottom:16 }}>{t("Loading...")}</div>
       </div>
     </div>
   );
@@ -4414,7 +4423,7 @@ export default function App() {
   const isAdmin = session.email === ADMIN_EMAIL;
 
   // Masterclass students see nothing else.
-  if (session.masterclassOnly || page === "masterclass") return <MasterclassPage session={session} onBack={session.masterclassOnly ? null : () => setPage("courses")} logout={logout} />;
+  if (session.masterclassOnly || (page === "masterclass" && isAdmin)) return <MasterclassPage session={session} onBack={session.masterclassOnly ? null : () => setPage("courses")} logout={logout} />;
 
   // Full-screen pages, without the sidebar
   if (page === "quiz" && currentLesson) return <QuizPage lesson={currentLesson} session={session} setPage={setPage} isAdmin={isAdmin} />;
@@ -4434,7 +4443,7 @@ export default function App() {
     page === "daily" ? <DailyPage /> :
     page === "pronounce" ? <MockFrame m={{ title:"Pronunciation Challenge & Shadowing", href:"/pronunciation-challenge.html", time:"🇺🇸" }} onClose={() => setPage("course")} /> :
     page === "essays" ? <EssayCheckerPage key={session.email} email={session.email} store={{ load: () => FB.getEssays(session.email), save: (e) => FB.setEssays(session.email, e) }} check={requestAiCheck} Report={AiReport} skeletons={SKELETONS} /> :
-    page === "realenglish" ? <RealEnglishPage key={session.email} email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }} /> :
+    page === "realenglish" && isAdmin ? <RealEnglishPage key={session.email} email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }} /> :
     page === "mocks" ? <MockHub key={session.email} email={session.email} store={{ load: () => FB.getMocks(session.email), save: (m) => FB.setMocks(session.email, m) }} /> :
     page === "workbook" ? <WorkbookPage key={session.email} email={session.email} name={session.name} store={{ load: () => FB.getWorkbook(session.email), save: (w) => FB.setWorkbook(session.email, w) }} /> :
     page === "discussion" ? <DiscussionPage /> :

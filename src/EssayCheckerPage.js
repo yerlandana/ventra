@@ -4,6 +4,7 @@
 // and the teacher sees the essays in the admin panel.
 // props: email, store { load, save }, check(request) -> AI result, Report (renders an AI result), skeletons.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { t } from "./i18n";
 
 const MIN = { "Task 1": 150, "Task 2": 250 };
 const MINUTES = { "Task 1": 20, "Task 2": 40 };
@@ -134,8 +135,8 @@ function Timer({ task, autoStart }) {
   const m = Math.floor(Math.max(0, left) / 60), s = Math.max(0, left) % 60;
   return (
     <span className="ec-row">
-      <span className={"ec-timer" + (left < 300 ? " low" : "")} role="timer">{left <= 0 ? "Time is up" : `${m}:${String(s).padStart(2, "0")}`}</span>
-      <button type="button" className="ec-go alt" style={{ padding: "6px 12px", fontSize: 13 }} onClick={() => setLeft(null)}>Reset</button>
+      <span className={"ec-timer" + (left < 300 ? " low" : "")} role="timer">{left <= 0 ? t("Time is up") : `${m}:${String(s).padStart(2, "0")}`}</span>
+      <button type="button" className="ec-go alt" style={{ padding: "6px 12px", fontSize: 13 }} onClick={() => setLeft(null)}>{t("Reset")}</button>
     </span>
   );
 }
@@ -180,12 +181,12 @@ export default function EssayCheckerPage({ email, store, check, Report, skeleton
   };
 
   const tips = [];
-  if (m.words && m.words < min) tips.push(`Write at least ${min} words: ${min - m.words} more.`);
-  if (m.words > 60 && m.paras < 3) tips.push("Split your answer into paragraphs with an empty line between them.");
-  if (m.contractions) tips.push(`Avoid contractions in writing (${m.contractions} found): do not, it is.`);
-  if (m.words > 80 && m.linkTypes.length < 3) tips.push("Use more kinds of linking words: contrast, cause, example.");
+  if (m.words && m.words < min) tips.push(t("Write at least {min} words: {n} more.", { min, n: min - m.words }));
+  if (m.words > 60 && m.paras < 3) tips.push(t("Split your answer into paragraphs with an empty line between them."));
+  if (m.contractions) tips.push(t("Avoid contractions in writing ({n} found): do not, it is.", { n: m.contractions }));
+  if (m.words > 80 && m.linkTypes.length < 3) tips.push(t("Use more kinds of linking words: contrast, cause, example."));
   if (m.top) tips.push(`"${m.top[0]}" appears ${m.top[1]} times. Try a synonym.`);
-  if (m.avg > 30) tips.push("Your sentences are very long. Split some of them.");
+  if (m.avg > 30) tips.push(t("Your sentences are very long. Split some of them."));
 
   const scores = (list || []).slice(0, 12).reverse().map((e) => e.overall);
   const fmt = (iso) => { try { return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short" }); } catch (e) { return ""; } };
@@ -194,8 +195,8 @@ export default function EssayCheckerPage({ email, store, check, Report, skeleton
     <div className="ec">
       <style>{CSS}</style>
       <section className="ec-hero">
-        <h2>Essay Checker</h2>
-        <p>Paste your IELTS Task 1 or Task 2 answer. You get an AI examiner's band for each criterion, your mistakes highlighted in the text and better words to use. Every check is saved, so you can see your progress.</p>
+        <h2>{t("Essay Checker")}</h2>
+        <p>{t("Paste your IELTS Task 1 or Task 2 answer. You get an AI examiner's band for each criterion, your mistakes highlighted in the text and better words to use. Every check is saved, so you can see your progress.")}</p>
       </section>
 
       <div className="ec-card">
@@ -205,54 +206,54 @@ export default function EssayCheckerPage({ email, store, check, Report, skeleton
           </div>
           <Timer key={task} task={task} autoStart={exam === task} />
         </div>
-        <label className="ec-lbl" htmlFor="ec-prompt">The question (optional, but the check is better with it)</label>
+        <label className="ec-lbl" htmlFor="ec-prompt">{t("The question (optional, but the check is better with it)")}</label>
         <input id="ec-prompt" className="ec-in" value={prompt} onChange={(e) => setPrompt(e.target.value)}
           placeholder={task === "Task 2" ? "e.g. Some people think public transport should be free. To what extent do you agree?" : "e.g. The chart shows household spending in 2000 and 2020."} />
         {skOptions.length > 0 && <>
-          <label className="ec-lbl" htmlFor="ec-skel">Essay skeleton (optional)</label>
+          <label className="ec-lbl" htmlFor="ec-skel">{t("Essay skeleton (optional)")}</label>
           <select id="ec-skel" className="ec-sel" value={skel} onChange={(e) => setSkel(e.target.value)}>
-            <option value="">No skeleton: check the structure in general</option>
+            <option value="">{t("No skeleton: check the structure in general")}</option>
             {skOptions.map(([k, s]) => <option key={k} value={k}>{s.title}</option>)}
           </select>
         </>}
-        <label className="ec-lbl" htmlFor="ec-text">Your answer</label>
-        <textarea id="ec-text" className="ec-area" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste or write your answer here. Leave an empty line between paragraphs." />
+        <label className="ec-lbl" htmlFor="ec-text">{t("Your answer")}</label>
+        <textarea id="ec-text" className="ec-area" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("Paste or write your answer here. Leave an empty line between paragraphs.")} />
         <div className="ec-row" style={{ justifyContent: "space-between", marginTop: 8 }}>
           <span className="ec-wc" style={{ color: m.words >= min ? "#1E6B43" : "#5D5A8C" }}>{m.words} words {m.words >= min ? "✓" : `/ ${min}`}</span>
-          <span style={{ fontSize: 12.5, color: "#5D5A8C" }}>Your draft is saved on this device</span>
+          <span style={{ fontSize: 12.5, color: "#5D5A8C" }}>{t("Your draft is saved on this device")}</span>
         </div>
         <div className="ec-row" style={{ marginTop: 12 }}>
-          <button type="button" className="ec-go" disabled={busy || m.words < 40} onClick={run}>{busy ? "The examiner is reading… (about 30 s)" : "Check with AI →"}</button>
-          {text && !busy && <button type="button" className="ec-go alt" onClick={() => { setText(""); setShown(null); }}>Clear</button>}
+          <button type="button" className="ec-go" disabled={busy || m.words < 40} onClick={run}>{busy ? t("The examiner is reading… (about 30 s)") : t("Check with AI →")}</button>
+          {text && !busy && <button type="button" className="ec-go alt" onClick={() => { setText(""); setShown(null); }}>{t("Clear")}</button>}
         </div>
-        {m.words > 0 && m.words < 40 && <div style={{ fontSize: 13, color: "#5D5A8C", marginTop: 8 }}>Write at least 40 words to check.</div>}
+        {m.words > 0 && m.words < 40 && <div style={{ fontSize: 13, color: "#5D5A8C", marginTop: 8 }}>{t("Write at least 40 words to check.")}</div>}
         {err && <div className="ec-err" role="alert">{err}</div>}
       </div>
 
       {m.words >= 40 && (
         <div className="ec-card">
-          <h3>Quick check</h3>
+          <h3>{t("Quick check")}</h3>
           <div className="ec-stats">
-            <div className={"ec-stat " + (m.words >= min ? "ok" : "bad")}><b>{m.words}</b><span>words (min {min})</span></div>
-            <div className={"ec-stat " + (m.paras >= (task === "Task 2" ? 4 : 3) ? "ok" : "")}><b>{m.paras}</b><span>paragraphs</span></div>
-            <div className="ec-stat"><b>{m.avg}</b><span>words per sentence</span></div>
-            <div className={"ec-stat " + (m.linkTypes.length >= 3 ? "ok" : "")}><b>{m.linkTypes.length}/5</b><span>kinds of linkers</span></div>
-            <div className={"ec-stat " + (m.contractions ? "bad" : "ok")}><b>{m.contractions}</b><span>contractions</span></div>
+            <div className={"ec-stat " + (m.words >= min ? "ok" : "bad")}><b>{m.words}</b><span>{t("words (min {min})", { min })}</span></div>
+            <div className={"ec-stat " + (m.paras >= (task === "Task 2" ? 4 : 3) ? "ok" : "")}><b>{m.paras}</b><span>{t("paragraphs")}</span></div>
+            <div className="ec-stat"><b>{m.avg}</b><span>{t("words per sentence")}</span></div>
+            <div className={"ec-stat " + (m.linkTypes.length >= 3 ? "ok" : "")}><b>{m.linkTypes.length}/5</b><span>{t("kinds of linkers")}</span></div>
+            <div className={"ec-stat " + (m.contractions ? "bad" : "ok")}><b>{m.contractions}</b><span>{t("contractions")}</span></div>
           </div>
           {tips.length > 0 ? <ul className="ec-tips">{tips.map((t) => <li key={t}>{t}</li>)}</ul>
-            : <p style={{ fontSize: 13.5, color: "#1E6B43", margin: "10px 0 0", fontWeight: 700 }}>The form looks good. Now check the content with AI.</p>}
+            : <p style={{ fontSize: 13.5, color: "#1E6B43", margin: "10px 0 0", fontWeight: 700 }}>{t("The form looks good. Now check the content with AI.")}</p>}
         </div>
       )}
 
       {shown && (
         <div className="ec-card" ref={reportRef}>
           <div className="ec-row" style={{ justifyContent: "space-between", marginBottom: 10 }}>
-            <h3 style={{ margin: 0 }}>Examiner's report · {shown.task}</h3>
+            <h3 style={{ margin: 0 }}>{t("Examiner's report")} · {shown.task}</h3>
             <span style={{ fontSize: 13, color: "#5D5A8C" }}>{fmt(shown.at)}</span>
           </div>
           <Report ai={shown.ai} />
-          <h3 style={{ marginTop: 20 }}>Your text with mistakes marked</h3>
-          <p style={{ fontSize: 13, color: "#5D5A8C", margin: "0 0 8px" }}>Hover over or tap a red phrase to see the correction.</p>
+          <h3 style={{ marginTop: 20 }}>{t("Your text with mistakes marked")}</h3>
+          <p style={{ fontSize: 13, color: "#5D5A8C", margin: "0 0 8px" }}>{t("Hover over or tap a red phrase to see the correction.")}</p>
           <div className="ec-text">
             {highlight(shown.text, shown.ai).map((s, i) => s.fix
               ? <mark key={i} tabIndex={0} title={`Better: ${s.fix}${s.why ? ` (${s.why})` : ""}`}>{s.t}<span className="ec-tip">→ {s.fix}</span></mark>
@@ -262,14 +263,14 @@ export default function EssayCheckerPage({ email, store, check, Report, skeleton
       )}
 
       <div className="ec-card">
-        <h3>Your essays</h3>
-        {list === null ? <div style={{ fontSize: 13.5, color: "#5D5A8C" }}>Loading…</div>
-          : list.length === 0 ? <div style={{ fontSize: 13.5, color: "#5D5A8C" }}>Your checked essays and bands will appear here.</div>
+        <h3>{t("Your essays")}</h3>
+        {list === null ? <div style={{ fontSize: 13.5, color: "#5D5A8C" }}>{t("Loading…")}</div>
+          : list.length === 0 ? <div style={{ fontSize: 13.5, color: "#5D5A8C" }}>{t("Your checked essays and bands will appear here.")}</div>
           : <>
             {scores.length > 1 && (
               <div aria-label={`Band trend: ${scores.join(", ")}`}>
                 <div className="ec-trend">{scores.map((b, i) => <i key={i} style={{ height: `${Math.max(8, ((b - 3) / 6) * 100)}%` }} title={`Band ${b}`} />)}</div>
-                <div style={{ fontSize: 12, color: "#5D5A8C", marginBottom: 8 }}>Band trend, oldest to newest</div>
+                <div style={{ fontSize: 12, color: "#5D5A8C", marginBottom: 8 }}>{t("Band trend, oldest to newest")}</div>
               </div>
             )}
             {list.map((e) => (

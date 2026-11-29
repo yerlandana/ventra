@@ -2,6 +2,7 @@
 // props: email, store { load, save } for submissions/{email}.realEnglish.
 // Progress shape: { at, t: { [topicId]: { vocab:{best,total}, grammar:{...}, reading:{...}, listening:{...}, speaking:{done}, writing:{text,done} } } }
 import { useEffect, useMemo, useRef, useState } from "react";
+import { t as tr } from "./i18n";
 import { COURSE_INFO, TASKS, TOPICS } from "./realEnglish";
 
 const PASS = { vocab: 5, grammar: 3, reading: 2, listening: 2 };
@@ -479,10 +480,14 @@ export default function RealEnglishPage({ email, store }) {
 
 // ---------- course catalog (dashboard and My Courses) ----------
 // ielts: { done, total } lessons of the main IELTS course. onOpen(id): "ielts" | "real-english" | "masterclass".
-export function CourseCatalog({ email, store, ielts, onOpen }) {
+// locked: ids of courses this viewer cannot open (students see only the IELTS course).
+export function CourseCatalog({ email, store, ielts, onOpen, locked = [] }) {
   const [p] = useRealEnglish(email, store);
   const st = courseStats(p);
-  const card = (c) => (
+  const card = (c0) => {
+    const closed = locked.includes(c0.id);
+    const c = closed ? { ...c0, soon: true, pct: null, progress: tr("🔒 Closed") } : c0;
+    return (
     <button key={c.id} type="button" className={"re-course" + (c.soon ? " soon" : "")} style={{ "--c": c.color }}
       onClick={c.soon ? undefined : () => onOpen(c.id)} aria-disabled={c.soon || undefined}>
       <span className="lvl">{c.level}</span>
@@ -491,21 +496,22 @@ export function CourseCatalog({ email, store, ielts, onOpen }) {
       {c.pct != null && <span className="pb" aria-hidden="true"><i style={{ width: `${Math.round(c.pct * 100)}%` }} /></span>}
       <span className="pt">{c.progress}</span>
     </button>
-  );
+    );
+  };
   return (
     <div className="re"><style>{CSS}</style>
       <div className="re-cat">
         {[
           { id: "real-english", level: "B1 → B2", title: "Real English", color: "#1D6B5A",
-            desc: "24 topics: slang, idioms, grammar and all four skills, with a tracker.",
-            pct: st.tasks / st.totalTasks, progress: st.tasks ? `${st.topics}/${st.totalTopics} topics · ${Math.round((st.tasks / st.totalTasks) * 100)}%` : "Not started yet" },
+            desc: tr("24 topics: slang, idioms, grammar and all four skills, with a tracker."),
+            pct: st.tasks / st.totalTasks, progress: st.tasks ? `${st.topics}/${st.totalTopics} ${tr("topics")} · ${Math.round((st.tasks / st.totalTasks) * 100)}%` : tr("Not started yet") },
           { id: "ielts", level: "B2 → Band 8", title: "IELTS Course", color: "#2A2680",
-            desc: "Five modules: lessons, presentations, tests and exam tasks.",
-            pct: ielts.total ? ielts.done / ielts.total : 0, progress: `${ielts.done}/${ielts.total} lessons` },
+            desc: tr("Five modules: lessons, presentations, tests and exam tasks."),
+            pct: ielts.total ? ielts.done / ielts.total : 0, progress: `${ielts.done}/${ielts.total} ${tr("lessons")}` },
           { id: "masterclass", level: "Intensive", title: "Masterclass", color: "#C9973A",
-            desc: "Six levels: phrases, Listening and Reading Part 1, Speaking and a pie chart.", progress: "Open →" },
+            desc: tr("Six levels: phrases, Listening and Reading Part 1, Speaking and a pie chart."), progress: tr("Open →") },
           { id: "c1", level: "B2 → C1", title: "Fluent English", color: "#9B3C6E", soon: true,
-            desc: "Advanced idioms, debates and academic writing.", progress: "Coming soon" },
+            desc: tr("Advanced idioms, debates and academic writing."), progress: tr("Coming soon") },
         ].map(card)}
       </div>
     </div>

@@ -1,6 +1,7 @@
 // Daily English: a word of the day, a podcast of the day and a short reading, all at the level the student picks.
 // DailyPage is the full page. DailyStrip is the short version shown on the dashboard.
 import { useState } from "react";
+import { t, getLang } from "./i18n";
 import { DAILY_LEVELS, WORDS, READINGS, dayNumber, pickByDay } from "./daily";
 import { PODCASTS } from "./dailyPodcasts";
 
@@ -76,7 +77,7 @@ function WordCard({ level, day }) {
     </div>
   );
   return (
-    <Card bg="#F1EFFC" label={`Word of the day · ${level}`} labelColor={ACCENT}>
+    <Card bg="#F1EFFC" label={`${t("Word of the day")} · ${level}`} labelColor={ACCENT}>
       <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
         <span style={{ fontSize:"clamp(30px,6vw,40px)", fontWeight:800, color:INK, lineHeight:1.1 }}>{item.word}</span>
         <span style={{ fontSize:14, color:MUTED, fontStyle:"italic" }}>{item.pos}</span>
@@ -87,11 +88,11 @@ function WordCard({ level, day }) {
       {row("RU", item.ru)}
       <div style={{ display:"flex", alignItems:"center", gap:10, marginTop:14, background:"white", borderRadius:14, padding:"12px 14px" }}>
         <p style={{ margin:0, flex:1, fontSize:15.5, lineHeight:1.55, color:INK }}><Highlighted text={item.ex} word={item.word} /></p>
-        <HearButton text={item.ex} label="Hear the sentence" />
+        <HearButton text={item.ex} label={t("Hear the sentence")} />
       </div>
       <button type="button" aria-expanded={showOlder} onClick={() => setShowOlder(o => !o)}
         style={{ marginTop:12, border:"none", background:"none", color:ACCENT, fontWeight:800, fontSize:13.5, cursor:"pointer", fontFamily:"inherit", padding:0 }}>
-        {showOlder ? "Hide earlier words ▲" : "Earlier words ▼"}
+        {showOlder ? t("Hide earlier words ▲") : t("Earlier words ▼")}
       </button>
       {showOlder && (
         <div style={{ marginTop:8, display:"grid", gap:6 }}>
@@ -110,22 +111,22 @@ function PodcastCard({ day }) {
   const [shift, setShift] = useState(0);
   const ep = pickByDay(PODCASTS, day, shift);
   return (
-    <Card bg="#FDF3E3" label={shift === 0 ? "Podcast of the day · 6 Minute English" : "Shuffled podcast · 6 Minute English"} labelColor="#8A5A12">
+    <Card bg="#FDF3E3" label={`${shift === 0 ? t("Podcast of the day") : t("Shuffled podcast")} · 6 Minute English`} labelColor="#8A5A12">
       <div style={{ fontSize:"clamp(20px,4vw,26px)", fontWeight:800, color:INK, lineHeight:1.25 }}>{ep.title}</div>
       <div style={{ fontSize:13, color:MUTED, marginTop:4 }}>BBC Learning English · {ep.date} · about 6 minutes</div>
       <ol style={{ margin:"12px 0 14px", paddingLeft:20, fontSize:14.5, lineHeight:1.7, color:INK }}>
-        <li>Listen once without the text.</li>
-        <li>Listen again and read the transcript.</li>
-        <li>Write down three new words and one opinion.</li>
+        <li>{t("Listen once without the text.")}</li>
+        <li>{t("Listen again and read the transcript.")}</li>
+        <li>{t("Write down three new words and one opinion.")}</li>
       </ol>
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center" }}>
         <a href={ep.url} target="_blank" rel="noreferrer"
-          style={{ background:"#C9973A", color:"#15225A", fontWeight:800, fontSize:14, padding:"11px 20px", borderRadius:12, textDecoration:"none" }}>Listen on BBC ›</a>
+          style={{ background:"#C9973A", color:"#15225A", fontWeight:800, fontSize:14, padding:"11px 20px", borderRadius:12, textDecoration:"none" }}>{t("Listen on BBC ›")}</a>
         <button type="button" onClick={() => setShift(s => s + 1 + Math.floor(Math.random() * (PODCASTS.length - 1)))}
-          style={{ background:"white", border:"none", fontWeight:800, fontSize:14, padding:"11px 18px", borderRadius:12, cursor:"pointer", fontFamily:"inherit", color:INK }}>🔀 Shuffle</button>
-        {shift !== 0 && <button type="button" onClick={() => setShift(0)} style={{ border:"none", background:"none", color:"#8A5A12", fontWeight:700, fontSize:13.5, cursor:"pointer", fontFamily:"inherit" }}>Back to today's podcast</button>}
+          style={{ background:"white", border:"none", fontWeight:800, fontSize:14, padding:"11px 18px", borderRadius:12, cursor:"pointer", fontFamily:"inherit", color:INK }}>{t("🔀 Shuffle")}</button>
+        {shift !== 0 && <button type="button" onClick={() => setShift(0)} style={{ border:"none", background:"none", color:"#8A5A12", fontWeight:700, fontSize:13.5, cursor:"pointer", fontFamily:"inherit" }}>{t("Back to today's podcast")}</button>}
       </div>
-      <p style={{ margin:"12px 0 0", fontSize:12, color:MUTED, lineHeight:1.5 }}>6 Minute English is made by BBC Learning English. The link opens the BBC page, where you can listen and read the transcript.</p>
+      <p style={{ margin:"12px 0 0", fontSize:12, color:MUTED, lineHeight:1.5 }}>{t("6 Minute English is made by BBC Learning English. The link opens the BBC page, where you can listen and read the transcript.")}</p>
     </Card>
   );
 }
@@ -165,10 +166,10 @@ function ReadingBody({ item }) {
       <div style={{ display:"flex", gap:10, alignItems:"center", flexWrap:"wrap" }}>
         {!checked
           ? <button type="button" disabled={answered < total} onClick={() => setChecked(true)}
-              style={{ padding:"11px 22px", borderRadius:12, border:"none", fontWeight:800, fontSize:14, fontFamily:"inherit", background:answered < total ? "#E7E6F0" : ACCENT, color:answered < total ? "#8B8AA6" : "white", cursor:answered < total ? "not-allowed" : "pointer" }}>Check answers</button>
+              style={{ padding:"11px 22px", borderRadius:12, border:"none", fontWeight:800, fontSize:14, fontFamily:"inherit", background:answered < total ? "#E7E6F0" : ACCENT, color:answered < total ? "#8B8AA6" : "white", cursor:answered < total ? "not-allowed" : "pointer" }}>{t("Check answers")}</button>
           : <>
               <span aria-live="polite" style={{ fontWeight:800, fontSize:16, color:INK }}>{score} of {total} correct</span>
-              <button type="button" onClick={() => { setAnswers({}); setChecked(false); }} style={{ padding:"9px 16px", borderRadius:12, border:"1.5px solid #D9D6F0", background:"white", fontWeight:700, fontFamily:"inherit", cursor:"pointer", color:INK }}>Try again</button>
+              <button type="button" onClick={() => { setAnswers({}); setChecked(false); }} style={{ padding:"9px 16px", borderRadius:12, border:"1.5px solid #D9D6F0", background:"white", fontWeight:700, fontFamily:"inherit", cursor:"pointer", color:INK }}>{t("Try again")}</button>
             </>}
         {!checked && answered < total && <span style={{ fontSize:13, color:MUTED }}>{total - answered} left</span>}
       </div>
@@ -180,9 +181,9 @@ function ReadingCard({ level, day }) {
   const [shift, setShift] = useState(0);
   const item = pickByDay(READINGS[level], day, shift);
   return (
-    <Card bg="#E9F6EC" label={shift === 0 ? `Reading of the day · ${level}` : `Another reading · ${level}`} labelColor="#2F7D4A">
+    <Card bg="#E9F6EC" label={`${shift === 0 ? t("Reading of the day") : t("Another reading")} · ${level}`} labelColor="#2F7D4A">
       <ReadingBody key={item.id} item={item} />
-      <button type="button" onClick={() => setShift(s => s + 1)} style={{ marginTop:14, border:"none", background:"none", color:"#2F7D4A", fontWeight:800, fontSize:13.5, cursor:"pointer", fontFamily:"inherit", padding:0 }}>Another text ›</button>
+      <button type="button" onClick={() => setShift(s => s + 1)} style={{ marginTop:14, border:"none", background:"none", color:"#2F7D4A", fontWeight:800, fontSize:13.5, cursor:"pointer", fontFamily:"inherit", padding:0 }}>{t("Another text ›")}</button>
     </Card>
   );
 }
@@ -190,13 +191,13 @@ function ReadingCard({ level, day }) {
 export default function DailyPage() {
   const [level, setLevel] = useDailyLevel();
   const day = dayNumber();
-  const today = new Date().toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long" });
+  const today = new Date().toLocaleDateString({ ru: "ru-RU", kk: "kk-KZ" }[getLang()] || "en-GB", { weekday:"long", day:"numeric", month:"long" });
   return (
     <div style={{ maxWidth:860, margin:"0 auto", padding:"8px 0 40px" }}>
       <div style={{ display:"flex", alignItems:"center", gap:12, flexWrap:"wrap", marginBottom:14 }}>
         <div style={{ flex:1, minWidth:200 }}>
-          <h2 style={{ margin:0, fontSize:24, fontWeight:800, color:INK }}>Daily English</h2>
-          <div style={{ fontSize:13, color:MUTED, marginTop:2 }}>{today}. A new word, podcast and text every day.</div>
+          <h2 style={{ margin:0, fontSize:24, fontWeight:800, color:INK }}>{t("Daily English")}</h2>
+          <div style={{ fontSize:13, color:MUTED, marginTop:2 }}>{today}. {t("A new word, podcast and text every day.")}</div>
         </div>
         <LevelPills level={level} onChange={setLevel} />
       </div>
@@ -221,18 +222,18 @@ export function DailyStrip({ onOpen }) {
       <div style={{ marginBottom:10 }}><LevelPills level={level} onChange={setLevel} /></div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))", gap:14 }}>
         <button type="button" onClick={onOpen} style={{ ...tile, background:"#F1EFFC" }}>
-          {label("Word of the day", ACCENT)}
+          {label(t("Word of the day"), ACCENT)}
           <div style={{ fontSize:26, fontWeight:800, lineHeight:1.15 }}>{word.word}</div>
           <div style={{ fontSize:14, marginTop:6 }}><b>KZ</b> {word.kk}</div>
           <div style={{ fontSize:14, marginTop:2 }}><b>RU</b> {word.ru}</div>
         </button>
         <a href={ep.url} target="_blank" rel="noreferrer" style={{ ...tile, background:"#FDF3E3" }}>
-          {label("Podcast of the day", "#8A5A12")}
+          {label(t("Podcast of the day"), "#8A5A12")}
           <div style={{ fontSize:17, fontWeight:800, lineHeight:1.3 }}>{ep.title}</div>
-          <div style={{ fontSize:13, color:MUTED, marginTop:6 }}>6 Minute English · BBC · Listen ›</div>
+          <div style={{ fontSize:13, color:MUTED, marginTop:6 }}>6 Minute English · BBC · {t("Listen ›")}</div>
         </a>
         <button type="button" onClick={onOpen} style={{ ...tile, background:"#E9F6EC" }}>
-          {label("Reading of the day", "#2F7D4A")}
+          {label(t("Reading of the day"), "#2F7D4A")}
           <div style={{ fontSize:17, fontWeight:800, lineHeight:1.3 }}>{reading.title}</div>
           <div style={{ fontSize:13, color:MUTED, marginTop:6 }}>{reading.level} · {reading.questions.length} questions · Read ›</div>
         </button>

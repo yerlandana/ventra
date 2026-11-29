@@ -2,6 +2,7 @@
 // Match pairs words with translations, Type writes the English word from its meaning, Gaps fills a sentence.
 // Props: words, saved (best scores already stored), canSubmit, onSubmit(scores), onWorkbook (opens the grammar unit).
 import { useState } from "react";
+import { t } from "./i18n";
 
 const INK = "#14123F";
 const MUTED = "#6E6C8A";
@@ -46,7 +47,7 @@ const Result = ({ title, pct, onReplay, children }) => (
     <div style={{ fontSize:13, fontWeight:800, color:MUTED, textTransform:"uppercase", letterSpacing:".05em" }}>{title}</div>
     <div aria-live="polite" style={{ fontSize:44, fontWeight:800, color:INK, margin:"4px 0" }}>{pct}%</div>
     {children}
-    <button type="button" onClick={onReplay} style={{ marginTop:12, padding:"10px 20px", borderRadius:12, border:"none", background:ACCENT, color:"white", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>Play again</button>
+    <button type="button" onClick={onReplay} style={{ marginTop:12, padding:"10px 20px", borderRadius:12, border:"none", background:ACCENT, color:"white", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>{t("Play again")}</button>
   </div>
 );
 
@@ -86,7 +87,7 @@ function MatchGame({ words, onDone, onReplay }) {
     display:"block", width:"100%", textAlign:"left", padding:"11px 14px", borderRadius:12, marginBottom:8, fontFamily:"inherit", fontSize:14.5, fontWeight:700, color:INK, cursor:done ? "default" : "pointer",
     border:`1.5px solid ${done ? "#3F9C5B" : wrong ? "#D9534F" : selected ? ACCENT : "#ECEBF3"}`, background:done ? "#E2F2E6" : wrong ? "#FDECEA" : selected ? "#E7E3FB" : "white",
   });
-  if (pct !== null) return <Result title="Match" pct={pct} onReplay={onReplay}><div style={{ fontSize:14, color:MUTED }}>{mistakes === 0 ? "No mistakes." : `${mistakes} wrong ${mistakes === 1 ? "try" : "tries"}.`}</div></Result>;
+  if (pct !== null) return <Result title="Match" pct={pct} onReplay={onReplay}><div style={{ fontSize:14, color:MUTED }}>{mistakes === 0 ? t("No mistakes.") : t("Wrong tries: {n}.", { n: mistakes })}</div></Result>;
   return (
     <div>
       <div style={{ display:"flex", gap:10, alignItems:"center", marginBottom:12, flexWrap:"wrap" }}>
@@ -121,15 +122,15 @@ function TypingGame({ title, intro, makeRounds, onDone, onReplay }) {
   const check = () => {
     if (phase !== "answering") return;
     const v = norm(value);
-    if (!v) { setNote({ t: "no", m: "Write your answer first." }); return; }
+    if (!v) { setNote({ t: "no", m: t("Write your answer first.") }); return; }
     if (r.answers.some(a => norm(a) === v)) {
       setEarned(e => [...e, tries === 0 ? 1 : 0.5]);
-      setPhase("right"); setNote({ t: "ok", m: tries === 0 ? "Correct!" : "Correct, on the second try." }); speak(r.answer);
+      setPhase("right"); setNote({ t: "ok", m: tries === 0 ? t("Correct!") : t("Correct, on the second try.") }); speak(r.answer);
     } else if (tries === 0) {
-      setTries(1); setNote({ t: "no", m: "Not yet. Here is one more letter. Try again." });
+      setTries(1); setNote({ t: "no", m: t("Not yet. Here is one more letter. Try again.") });
     } else {
       setEarned(e => [...e, 0]);
-      setPhase("revealed"); setNote({ t: "model", m: `The answer is: ${r.answer}` }); speak(r.answer);
+      setPhase("revealed"); setNote({ t: "model", m: `${t("The answer is:")} ${r.answer}` }); speak(r.answer);
     }
   };
   const next = () => {
@@ -143,7 +144,7 @@ function TypingGame({ title, intro, makeRounds, onDone, onReplay }) {
 
   if (pct !== null) {
     const missed = rounds.filter((_, k) => earned[k] !== 1).map(x => x.answer);
-    return <Result title={title} pct={pct} onReplay={onReplay}>{missed.length > 0 && <div style={{ fontSize:14, color:MUTED }}>Review: <b style={{ color:INK }}>{missed.join(", ")}</b></div>}</Result>;
+    return <Result title={title} pct={pct} onReplay={onReplay}>{missed.length > 0 && <div style={{ fontSize:14, color:MUTED }}>{t("Review:")} <b style={{ color:INK }}>{missed.join(", ")}</b></div>}</Result>;
   }
   return (
     <div>
@@ -153,11 +154,11 @@ function TypingGame({ title, intro, makeRounds, onDone, onReplay }) {
       <div aria-hidden="true" style={{ fontSize:20, letterSpacing:2, fontWeight:700, color:ACCENT, marginBottom:8, fontFamily:"monospace" }}>{pattern(r.answer, tries === 0 ? 1 : 2)}</div>
       <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
         <input value={value} disabled={phase !== "answering"} onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); if (phase === "answering") check(); else next(); } }}
-          aria-label="Your answer" autoComplete="off" autoCapitalize="off" spellCheck={false}
+          aria-label={t("Your answer")} autoComplete="off" autoCapitalize="off" spellCheck={false}
           style={{ flex:1, minWidth:160, padding:"10px 12px", borderRadius:10, border:"1.5px solid #D9D6F0", fontSize:16, fontFamily:"inherit", outline:"none" }} />
         {phase === "answering"
-          ? <button type="button" onClick={check} style={{ padding:"10px 20px", borderRadius:10, border:"none", background:ACCENT, color:"white", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>Check</button>
-          : <button type="button" onClick={next} style={{ padding:"10px 20px", borderRadius:10, border:"none", background:"#C9973A", color:"#15225A", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>{i + 1 === rounds.length ? "Finish" : "Next"}</button>}
+          ? <button type="button" onClick={check} style={{ padding:"10px 20px", borderRadius:10, border:"none", background:ACCENT, color:"white", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>{t("Check")}</button>
+          : <button type="button" onClick={next} style={{ padding:"10px 20px", borderRadius:10, border:"none", background:"#C9973A", color:"#15225A", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>{i + 1 === rounds.length ? t("Finish") : t("Next")}</button>}
       </div>
       {note && <div aria-live="polite" style={{ marginTop:10, padding:"8px 12px", borderRadius:10, fontSize:14, fontWeight:600, background:noteColors[note.t][0], color:noteColors[note.t][1] }}>{note.m}</div>}
     </div>
@@ -177,8 +178,8 @@ function GameShell({ game, words, onDone }) {
   const [run, setRun] = useState(0);
   const replay = () => setRun(n => n + 1);
   if (game === "match") return <MatchGame key={run} words={words} onDone={(p) => onDone("match", p)} onReplay={replay} />;
-  if (game === "type") return <TypingGame key={run} title="Type" intro="Write the English word." makeRounds={typeRounds(words)} onDone={(p) => onDone("type", p)} onReplay={replay} />;
-  return <TypingGame key={run} title="Gaps" intro="Fill the gap." makeRounds={gapRounds(words)} onDone={(p) => onDone("gaps", p)} onReplay={replay} />;
+  if (game === "type") return <TypingGame key={run} title="Type" intro={t("Write the English word.")} makeRounds={typeRounds(words)} onDone={(p) => onDone("type", p)} onReplay={replay} />;
+  return <TypingGame key={run} title="Gaps" intro={t("Fill the gap.")} makeRounds={gapRounds(words)} onDone={(p) => onDone("gaps", p)} onReplay={replay} />;
 }
 
 export default function WordGames({ words, saved, canSubmit, onSubmit, onWorkbook }) {
@@ -197,13 +198,13 @@ export default function WordGames({ words, saved, canSubmit, onSubmit, onWorkboo
 
   return (
     <div>
-      <h3 style={{ margin:"0 0 4px", fontSize:18, fontWeight:800 }}>Lesson words</h3>
-      <p style={{ margin:"0 0 12px", fontSize:14, color:"#55536F", lineHeight:1.55 }}>Learn {words.length} words from this lesson, then play the games. This step is optional, but it earns points.</p>
+      <h3 style={{ margin:"0 0 4px", fontSize:18, fontWeight:800 }}>{t("Lesson words")}</h3>
+      <p style={{ margin:"0 0 12px", fontSize:14, color:"#55536F", lineHeight:1.55 }}>{t("Learn {n} words from this lesson, then play the games. This step is optional, but it earns points.", { n: words.length })}</p>
       <div role="group" aria-label="Words step" style={{ display:"flex", gap:6, flexWrap:"wrap", marginBottom:14 }}>
         {GAMES.map(([k, label]) => (
           <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}
             style={{ padding:"8px 16px", borderRadius:999, border:"none", cursor:"pointer", fontFamily:"inherit", fontWeight:800, fontSize:13.5, background:tab === k ? ACCENT : "#F1EFFC", color:tab === k ? "white" : INK }}>
-            {label}{k !== "learn" && best(k) !== null ? ` · ${best(k)}%` : ""}
+            {t(label)}{k !== "learn" && best(k) !== null ? ` · ${best(k)}%` : ""}
           </button>
         ))}
       </div>
@@ -223,18 +224,18 @@ export default function WordGames({ words, saved, canSubmit, onSubmit, onWorkboo
               <div style={{ fontSize:14, color:INK, marginTop:6, fontStyle:"italic" }}>{x.ex}</div>
             </div>
           ))}
-          <button type="button" onClick={() => setTab("match")} style={{ justifySelf:"start", padding:"11px 22px", borderRadius:12, border:"none", background:ACCENT, color:"white", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>Start the games ›</button>
+          <button type="button" onClick={() => setTab("match")} style={{ justifySelf:"start", padding:"11px 22px", borderRadius:12, border:"none", background:ACCENT, color:"white", fontWeight:800, fontFamily:"inherit", cursor:"pointer" }}>{t("Start the games ›")}</button>
         </div>
       )}
       {tab !== "learn" && <div key={tab} style={{ background:"white", border:"1px solid #ECEBF3", borderRadius:16, padding:16 }}><GameShell game={tab} words={words} onDone={done} /></div>}
 
       <div style={{ display:"flex", alignItems:"center", gap:12, marginTop:16, flexWrap:"wrap" }}>
         <div style={{ flex:1, minWidth:180, fontSize:13, color:MUTED, lineHeight:1.45 }}>
-          {saved ? `Saved: Match ${known("match")}% · Type ${known("type")}% · Gaps ${known("gaps")}%.` : allPlayed ? "You played all three games. Save your result." : "Play Match, Type and Gaps, then save your result."}
+          {saved ? `${t("Saved:")} Match ${known("match")}% · Type ${known("type")}% · Gaps ${known("gaps")}%.` : allPlayed ? t("You played all three games. Save your result.") : t("Play Match, Type and Gaps, then save your result.")}
         </div>
-        {onWorkbook && <button type="button" onClick={onWorkbook} style={{ padding:"10px 16px", borderRadius:12, border:"1.5px solid #D9D6F0", background:"white", fontWeight:700, fontFamily:"inherit", cursor:"pointer", color:INK }}>Grammar practice in the Workbook ›</button>}
+        {onWorkbook && <button type="button" onClick={onWorkbook} style={{ padding:"10px 16px", borderRadius:12, border:"1.5px solid #D9D6F0", background:"white", fontWeight:700, fontFamily:"inherit", cursor:"pointer", color:INK }}>{t("Grammar practice in the Workbook ›")}</button>}
         {canSubmit && allPlayed && (!saved || improved) && (
-          <button type="button" disabled={saving} onClick={save} style={{ padding:"11px 22px", borderRadius:12, border:"none", fontWeight:800, fontSize:14, fontFamily:"inherit", background:saving ? "#E7E6F0" : ACCENT, color:saving ? "#8B8AA6" : "white", cursor:saving ? "default" : "pointer" }}>{saving ? "Saving..." : saved ? "Save new scores" : "Save result"}</button>
+          <button type="button" disabled={saving} onClick={save} style={{ padding:"11px 22px", borderRadius:12, border:"none", fontWeight:800, fontSize:14, fontFamily:"inherit", background:saving ? "#E7E6F0" : ACCENT, color:saving ? "#8B8AA6" : "white", cursor:saving ? "default" : "pointer" }}>{saving ? t("Saving...") : saved ? t("Save new scores") : t("Save result")}</button>
         )}
       </div>
     </div>
