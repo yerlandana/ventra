@@ -1,5 +1,9 @@
 {
   "functions": { "api/check-writing.js": { "maxDuration": 120 } },
+  "rewrites": [
+    { "source": "/guide", "destination": "/guide.html" },
+    { "source": "/guide/", "destination": "/guide.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
