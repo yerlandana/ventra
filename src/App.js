@@ -10,6 +10,8 @@ import DailyPage, { DailyStrip } from "./DailyPage";
 import WordGames from "./WordGames";
 import LoginScene from "./LoginScene";
 import MockHub, { MockStrip, LessonMocks, MockFrame } from "./MockHub";
+import ReelsPage from "./ReelsPage";
+import InstallHint from "./InstallHint";
 import { MOCKS } from "./mockTests";
 import { t, useLang, LangSwitch } from "./i18n";
 import { useCopyGuard } from "./copyGuard";
@@ -23,7 +25,7 @@ import { readLocal as readLocalMocks } from "./mockTests";
 import { LEVELS as WORKBOOK_LEVELS } from "./workbook";
 import { MC_DECK, MC_GAME, MC_READING, MC_SPEAKING, MC_PIE, MC_WRITING } from "./masterclass";
 import { getStorage, ref as storageRef, uploadBytesResumable, getDownloadURL, deleteObject } from "firebase/storage";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "firebase/auth";
 
 // ─── FIREBASE CONFIG ───
 const firebaseConfig = {
@@ -144,6 +146,22 @@ const FB = {
   },
   setRealEnglish: async (email, realEnglish) => {
     await setDoc(doc(db, "submissions", email), { realEnglish }, { merge: true });
+  },
+  // Reels feed (short videos from the teacher), newest first. Only the teacher can write config/.
+  getReels: async () => {
+    const snap = await getDoc(doc(db, "config", "reels"));
+    return snap.exists() ? (snap.data().items || []) : null;
+  },
+  setReels: async (items) => {
+    await setDoc(doc(db, "config", "reels"), { items });
+  },
+  // Reels the student saved (ids), in the student's own submissions document.
+  getReelsSaved: async (email) => {
+    const snap = await getDoc(doc(db, "submissions", email));
+    return snap.exists() ? ((snap.data().reels || {}).saved || []) : [];
+  },
+  setReelsSaved: async (email, saved) => {
+    await setDoc(doc(db, "submissions", email), { reels: { saved } }, { merge: true });
   },
   // Kahoot challenge links per lesson (pasted by the teacher in the lesson's Kahoot step).
   getKahootLinks: async () => {
@@ -2632,6 +2650,10 @@ function Login({ authError }) {
       if (e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request") {
         setLoading(false); return;
       }
+      // The app added to the iPhone Home Screen can block the Google popup: sign in on a full page instead.
+      if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+        try { await signInWithRedirect(auth, googleProvider); return; } catch (e2) { /* falls through to the error */ }
+      }
       setErr(t("Sign-in failed. Please try again."));
       setLoading(false);
     }
@@ -2681,6 +2703,7 @@ const ICONS = {
   logout:<path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5M15 8l4 4-4 4M19 12H9"/>,
   search:<><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></>,
   menu:<path d="M4 7h16M4 12h16M4 17h16"/>,
+  play:<><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></>,
 };
 const Icon = ({ name, size = 20 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink:0 }}>{ICONS[name]}</svg>
@@ -2726,6 +2749,7 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
         {item("course","Dashboard","home")}
         {item("daily","Daily English","sun")}
         {item("courses","My Courses","courses")}
+        {item("reels","Reels","play")}
         {item("mocks","Mock Tests","timer")}
         {item("assignments","Assignments","tasks")}
         {item("dashboard","Grades","grades")}
@@ -2763,7 +2787,7 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
           <GameBadge points={pts} streak={streak} onClick={() => go("course")} />
           <div className="lms-avatar" title={session.name}>{(session.name||"?").trim().charAt(0).toUpperCase()}</div>
         </div>
-        <div className="lms-content">{children}</div>
+        <div className="lms-content"><InstallHint />{children}</div>
         {levelUp && <LevelUp points={pts} onClose={() => setLevelUp(false)} />}
       </div>
     </div>
@@ -3469,6 +3493,64 @@ const EXTRA_DECKS = {
   "3-2": [{ file:"describing-a-person", title:"Describing a person" }],
 };
 
+// Extra topics added to a lesson from code (files in public/course/...): a full lesson video,
+// short vertical clips and the essay skeleton for the topic. Shown under the lesson steps.
+const EXTRA_TOPICS = {
+  "5-1": [{
+    title:"IELTS Writing Task 1: Maps",
+    video:{ src:"/course/maps/maps-lesson.mp4", title:"Writing Task 1 Maps: full lesson", time:"12 min" },
+    clips:[
+      { src:"/course/maps/maps-1-introduction.mp4", title:"1 of 3: Introduction" },
+      { src:"/course/maps/maps-2-overview.mp4", title:"2 of 3: Overview" },
+      { src:"/course/maps/maps-3-details.mp4", title:"3 of 3: Details" },
+    ],
+    skeleton:"map",
+  }],
+};
+
+function ExtraTopics({ topics }) {
+  return topics.map(tp => {
+    const sk = SKELETONS[tp.skeleton];
+    return (
+      <div key={tp.title} style={{ background:"white", border:"1px solid #ECEBF3", borderRadius:20, padding:16, marginBottom:20 }}>
+        <div style={{ display:"inline-block", background:"#FFF4DF", color:"#8A6414", borderRadius:999, padding:"4px 11px", fontSize:12, fontWeight:800, marginBottom:8 }}>{t("Extra topic")}</div>
+        <h3 style={{ margin:"0 0 12px", fontSize:19, fontWeight:800 }}>{tp.title}</h3>
+        {tp.video && (
+          <>
+            <video src={tp.video.src} controls playsInline preload="metadata" style={{ width:"100%", aspectRatio:"16 / 9", display:"block", borderRadius:16, background:"#100E35" }} />
+            <div style={{ fontSize:13, color:"#6E6C8A", margin:"6px 0 14px" }}>{tp.video.title} · {tp.video.time}</div>
+          </>
+        )}
+        {tp.clips && tp.clips.length > 0 && (
+          <>
+            <div style={{ fontWeight:800, fontSize:15, marginBottom:8 }}>{t("Short version in 3 parts")}</div>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))", gap:12, marginBottom:14 }}>
+              {tp.clips.map(c => (
+                <div key={c.src}>
+                  <video src={c.src} controls playsInline preload="metadata" style={{ width:"100%", aspectRatio:"9 / 16", display:"block", borderRadius:14, background:"#100E35", objectFit:"cover" }} />
+                  <div style={{ fontSize:12.5, fontWeight:700, marginTop:5 }}>{c.title}</div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {sk && (
+          <details style={{ background:"#F7F7FB", borderRadius:14, padding:"10px 14px" }}>
+            <summary style={{ cursor:"pointer", fontWeight:800, fontSize:14 }}>{t("Essay skeleton")}: {sk.title} · {sk.words}</summary>
+            {sk.paragraphs.map(pg => (
+              <div key={pg.label} style={{ marginTop:10 }}>
+                <div style={{ fontSize:11.5, fontWeight:800, letterSpacing:".06em", textTransform:"uppercase", color:"#5F4FD9" }}>{pg.label}</div>
+                <div style={{ fontSize:14, lineHeight:1.55 }}>{pg.frame}</div>
+              </div>
+            ))}
+            {sk.phrases && <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginTop:10 }}>{sk.phrases.map(ph => <span key={ph} style={{ background:"white", borderRadius:8, padding:"3px 9px", fontSize:12.5, fontWeight:600 }}>{ph}</span>)}</div>}
+          </details>
+        )}
+      </div>
+    );
+  });
+}
+
 function ExtraDecks({ decks }) {
   const [open, setOpen] = useState(null);
   return (
@@ -3815,6 +3897,8 @@ function LessonPage({ lesson, session, setPage, isAdmin, openLesson, openPractic
           <SubmitBtn disabled={saving || !addTitle || (!addUrl && !addFile)} onClick={saveMaterial}>{uploadPct !== null ? `Uploading ${uploadPct}%` : saving ? "Saving..." : "Add material"}</SubmitBtn>
         </div>
       )}
+
+      {EXTRA_TOPICS[lesson.id] && <ExtraTopics topics={EXTRA_TOPICS[lesson.id]} />}
 
       {extraMaterials.length > 0 && (
         <>
@@ -4441,6 +4525,9 @@ export default function App() {
     page === "dashboard" ? <Dashboard session={session} modules={modules} /> :
     page === "skeletons" ? <SkeletonsPage /> :
     page === "daily" ? <DailyPage /> :
+    page === "reels" ? <ReelsPage key={session.email} email={session.email} isAdmin={isAdmin}
+      feed={{ load: FB.getReels, save: FB.setReels }}
+      saved={{ load: () => FB.getReelsSaved(session.email), save: (ids) => FB.setReelsSaved(session.email, ids) }} /> :
     page === "pronounce" ? <MockFrame m={{ title:"Pronunciation Challenge & Shadowing", href:"/pronunciation-challenge.html", time:"🇺🇸" }} onClose={() => setPage("course")} /> :
     page === "essays" ? <EssayCheckerPage key={session.email} email={session.email} store={{ load: () => FB.getEssays(session.email), save: (e) => FB.setEssays(session.email, e) }} check={requestAiCheck} Report={AiReport} skeletons={SKELETONS} /> :
     page === "realenglish" && isAdmin ? <RealEnglishPage key={session.email} email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }} /> :

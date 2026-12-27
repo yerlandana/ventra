@@ -1,20 +1,18 @@
 {
   "short_name": "IELTS8",
   "name": "IELTS8 — IELTS Preparation Course",
+  "description": "Lessons, mock tests, reels and essay checks from B1 to Band 8.",
   "icons": [
-    {
-      "src": "favicon.svg",
-      "type": "image/svg+xml",
-      "sizes": "any"
-    },
-    {
-      "src": "favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    }
+    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" },
+    { "src": "favicon.svg", "type": "image/svg+xml", "sizes": "any" }
   ],
-  "start_url": ".",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "theme_color": "#0a0a0a",
+  "orientation": "portrait",
+  "theme_color": "#ffffff",
   "background_color": "#ffffff"
 }
