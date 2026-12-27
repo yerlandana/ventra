@@ -11,7 +11,7 @@ import WordGames from "./WordGames";
 import LoginScene from "./LoginScene";
 import MockHub, { MockStrip, LessonMocks, MockFrame } from "./MockHub";
 import ReelsPage from "./ReelsPage";
-import TopicsPage from "./TopicsPage";
+import TopicsPage, { TopicsReport } from "./TopicsPage";
 import InstallHint from "./InstallHint";
 import { MOCKS } from "./mockTests";
 import { t, useLang, LangSwitch } from "./i18n";
@@ -2354,6 +2354,8 @@ function AdminPanel({ session, logout, setPage, modules }) {
   const [workbookData, setWorkbookData] = useState(null);
   const [mocksFor, setMocksFor] = useState(null); // email whose mock test results are open
   const [mocksData, setMocksData] = useState(null);
+  const [topicsFor, setTopicsFor] = useState(null); // email whose Topics progress is open
+  const [topicsData, setTopicsData] = useState(undefined);
   const [reFor, setReFor] = useState(null); // email whose Real English progress is open
   const [reData, setReData] = useState(undefined);
   const [essaysFor, setEssaysFor] = useState(null); // email whose checked essays are open
@@ -2424,6 +2426,12 @@ function AdminPanel({ session, logout, setPage, modules }) {
     if (essaysFor === email) { setEssaysFor(null); return; }
     setEssaysData(null); setEssaysFor(email);
     setEssaysData(await FB.getEssays(email).catch(() => []));
+  };
+
+  const toggleTopics = async (email) => {
+    if (topicsFor === email) { setTopicsFor(null); return; }
+    setTopicsData(undefined); setTopicsFor(email);
+    setTopicsData(await FB.getTopics(email).catch(() => ({})));
   };
 
   const toggleRealEnglish = async (email) => {
@@ -2543,6 +2551,9 @@ function AdminPanel({ session, logout, setPage, modules }) {
                 <button onClick={()=>toggleMocks(email)} title="Mock test results" style={{ padding:"5px 10px", borderRadius:999, border:`1px solid ${mocksFor===email?"#5F4FD9":"#e5e5e5"}`, cursor:"pointer", fontSize:11, fontWeight:600, background:"white", color:"#0a0a0a" }}>
                   ⏱ Mocks {mocksFor===email?"▲":"▼"}
                 </button>
+                <button onClick={()=>toggleTopics(email)} title="Topics: presentation, discussion, test and mock" style={{ padding:"5px 10px", borderRadius:999, border:`1px solid ${topicsFor===email?"#5F4FD9":"#e5e5e5"}`, cursor:"pointer", fontSize:11, fontWeight:600, background:"white", color:"#0a0a0a" }}>
+                  📚 Topics {topicsFor===email?"▲":"▼"}
+                </button>
                 <button onClick={()=>toggleRealEnglish(email)} title="Real English course progress" style={{ padding:"5px 10px", borderRadius:999, border:`1px solid ${reFor===email?"#5F4FD9":"#e5e5e5"}`, cursor:"pointer", fontSize:11, fontWeight:600, background:"white", color:"#0a0a0a" }}>
                   💬 Real English {reFor===email?"▲":"▼"}
                 </button>
@@ -2590,6 +2601,11 @@ function AdminPanel({ session, logout, setPage, modules }) {
               {essaysFor===email && (
                 <div style={{ padding:"12px 14px 16px", background:"#F7F7FB" }}>
                   {essaysData === null ? <div style={{ fontSize:12, color:"#888" }}>Loading...</div> : <EssaysReport list={essaysData} name={info.name} Report={AiReport} />}
+                </div>
+              )}
+              {topicsFor===email && (
+                <div style={{ padding:"12px 14px 16px", background:"#F7F7FB" }}>
+                  {topicsData === undefined ? <div style={{ fontSize:12, color:"#888" }}>Loading...</div> : <TopicsReport data={topicsData} name={info.name} />}
                 </div>
               )}
               {reFor===email && (

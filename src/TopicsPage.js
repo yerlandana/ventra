@@ -374,3 +374,30 @@ export default function TopicsPage({ email, store, onWrite }) {
     </div>
   );
 }
+
+// Teacher's view of one student's topics (admin panel, read only).
+export function TopicsReport({ data, name }) {
+  const started = TOPICS.filter((tp) => stepsDone(data && data[tp.id]) > 0);
+  if (!started.length) return <div style={{ fontSize: 13, color: "#666" }}>{name} has not started any topic yet.</div>;
+  const date = (p) => { const at = STEPS.map((s) => p[s] && p[s].at).filter(Boolean).sort().pop(); try { return at ? new Date(at).toLocaleDateString("ru-RU") : ""; } catch (e) { return ""; } };
+  const mockText = (m) => !m ? "-" : m.kind === "reading" ? `${m.score}/${m.total} (best ${m.best})` : m.kind === "speaking" ? (m.band ? `Band ${m.band} (self)` : "done") : "opened in Essay Checker";
+  return (
+    <table style={{ borderCollapse: "collapse", width: "100%", fontSize: 13 }}>
+      <thead><tr style={{ color: "#888", fontSize: 11, textTransform: "uppercase", textAlign: "left" }}><th style={{ padding: "4px 8px" }}>Topic</th><th style={{ padding: "4px 8px" }}>Steps</th><th style={{ padding: "4px 8px" }}>Test</th><th style={{ padding: "4px 8px" }}>Mock</th><th style={{ padding: "4px 8px" }}>Last</th></tr></thead>
+      <tbody>
+        {started.map((tp) => {
+          const p = data[tp.id];
+          return (
+            <tr key={tp.id} style={{ borderTop: "1px solid #ECEAF8" }}>
+              <td style={{ padding: "6px 8px", fontWeight: 700 }}>{tp.title}<div style={{ fontWeight: 600, fontSize: 11.5, color: "#8B8AA6" }}>{GROUP[tp.group].label}</div></td>
+              <td style={{ padding: "6px 8px", whiteSpace: "nowrap" }} title={STEPS.map((s) => `${STEP_LABEL[s]}: ${p[s] ? "done" : "not yet"}`).join(", ")}>{STEPS.map((s) => (p[s] ? "✓" : "·")).join(" ")}</td>
+              <td style={{ padding: "6px 8px", color: "#5D5A8C" }}>{p.test ? `${p.test.score}/${p.test.total} (best ${p.test.best}, ${p.test.attempts}×)` : "-"}</td>
+              <td style={{ padding: "6px 8px", fontWeight: 700, color: "#2A2680" }}>{mockText(p.mock)}</td>
+              <td style={{ padding: "6px 8px", color: "#888" }}>{date(p)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
