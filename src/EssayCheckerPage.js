@@ -12,6 +12,8 @@ const KEEP = 30;
 const DRAFT_KEY = (email) => `ielts8-essay-draft-${email}`;
 // A lesson's "Writing under exam conditions" button sets this before opening the page: the task to start, timer on.
 export const EXAM_KEY = "ielts8_essay_exam";
+// A topic's Writing mock also puts its question here, so the checker opens with it filled in.
+export const EXAM_PROMPT_KEY = "ielts8_essay_exam_prompt";
 
 const LINKERS = {
   Addition: ["furthermore", "moreover", "in addition", "additionally", "also"],
@@ -147,7 +149,10 @@ export default function EssayCheckerPage({ email, store, check, Report, skeleton
     try { const t = sessionStorage.getItem(EXAM_KEY); sessionStorage.removeItem(EXAM_KEY); return MIN[t] ? t : null; } catch (e) { return null; }
   }, []);
   const [task, setTask] = useState(exam || draft.task || "Task 2");
-  const [prompt, setPrompt] = useState(draft.prompt || "");
+  const [prompt, setPrompt] = useState(() => {
+    try { const q = sessionStorage.getItem(EXAM_PROMPT_KEY); sessionStorage.removeItem(EXAM_PROMPT_KEY); if (q) return q; } catch (e) { /* no question passed */ }
+    return draft.prompt || "";
+  });
   const [text, setText] = useState(draft.text || "");
   const [skel, setSkel] = useState("");
   const [busy, setBusy] = useState(false);

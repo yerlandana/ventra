@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WT2: From 5.0 to 7.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a teacher's lesson deck, calm and confident, one idea per slide
+   IDEA: the band ladder, an essay climbing from 5.0 to 7.0
+   PICTURE: geometric arches and rings, essays marked like an examiner's script
+   COLOUR and TYPE: indigo field, white Plus Jakarta Sans, ochre accent, navy and lavender shapes
+   LAYOUT: 16:9 slides in a snapping strip, short text, numbered lists */
+:root{color-scheme:dark;--bg:#25205E;--card:#2E2972;--deep:#1B174A;--navy:#14104A;--gold:#C8962E;--lav:#B9A8E8;--ink:#fff;--mute:#D9D4F2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--deep);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;scroll-snap-align:start;display:grid;place-items:center;padding:16px 16px 64px}
+.stage{position:relative;width:min(100%,calc((100vh - 80px)*16/9));aspect-ratio:16/9;background:var(--bg);border-radius:18px;overflow:hidden;container-type:inline-size;box-shadow:0 30px 80px #0008}
+.in{position:absolute;inset:0;padding:5.2cqw 6cqw;display:flex;flex-direction:column;gap:1.6cqw;z-index:1}
+.deco{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+h1{font-size:5.6cqw;line-height:1.04;font-weight:800;margin:0;text-wrap:balance}
+h2{font-size:3.3cqw;line-height:1.08;font-weight:800;margin:0;text-wrap:balance}
+h2 b,h1 b{color:var(--gold)}
+p,li{font-size:1.55cqw;line-height:1.5;margin:0;color:var(--mute)}
+.lead{font-size:1.9cqw;color:#fff}
+ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:1cqw}
+ol>li{counter-increment:n;display:grid;grid-template-columns:3.1cqw 1fr;gap:1.2cqw;align-items:start}
+ol>li::before{content:counter(n);width:2.8cqw;height:2.8cqw;border-radius:50%;background:var(--gold);color:var(--deep);font-weight:800;font-size:1.45cqw;display:grid;place-items:center}
+ol>li b{color:#fff}
+.card{background:var(--card);border-radius:1.4cqw;padding:1.8cqw 2cqw;border:1px solid #ffffff14}
+.grid{display:grid;gap:1.4cqw}
+.chip{display:inline-flex;align-items:center;gap:.6cqw;background:var(--deep);border-radius:99px;padding:.5cqw 1.2cqw;font-size:1.3cqw;font-weight:700;color:#fff;white-space:nowrap}
+.chip i{font-style:normal;color:var(--gold)}
+[data-a]{opacity:0;transform:translateY(2.2cqw);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0)*120ms)}
+.on [data-a]{opacity:1;transform:none}
+.on .deco .spin{animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav{position:fixed;left:0;right:0;bottom:12px;display:flex;justify-content:center;align-items:center;gap:14px;z-index:5}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:#fff;font:700 18px/1 inherit;cursor:pointer}
+.nav button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.count{font-size:14px;color:var(--mute);min-width:64px;text-align:center}
+.bar{position:fixed;left:0;top:0;height:3px;background:var(--gold);z-index:5;transition:width .4s}
+@media(max-width:600px){
+ .stage{aspect-ratio:auto;width:100%;height:100%;overflow-y:auto}
+ .in{position:relative;padding:28px 20px 40px;gap:14px}
+ h1{font-size:34px}h2{font-size:24px}p,li{font-size:15px}.lead{font-size:17px}
+ ol>li{grid-template-columns:30px 1fr;gap:10px}ol>li::before{width:26px;height:26px;font-size:13px}
+ .chip{font-size:13px;padding:5px 12px}.card{padding:14px;border-radius:12px}
+ .grid{grid-template-columns:1fr!important}
+}
+</style>
+
+<div class="bar" id="bar"></div>
+<svg width="0" height="0" style="position:absolute">
+ <defs>
+  <g id="arch"><path d="M0 200 A200 200 0 0 1 400 200" fill="none" stroke-width="26"/></g>
+  <g id="ring"><circle r="120" fill="none" stroke-width="2"/><circle r="92" fill="none" stroke-width="2" stroke-dasharray="4 10"/><circle r="64" fill="none" stroke-width="18"/></g>
+ </defs>
+</svg>
+
+<main class="deck" id="deck">
+
+<!-- 1 COVER -->
+<section class="slide"><div class="stage">
+<style>
+.cov .in{justify-content:center;max-width:64%}
+.cov h1{font-size:6.4cqw}
+.logo{position:absolute;right:7cqw;top:50%;width:30cqw;height:30cqw;transform:translateY(-50%);z-index:1}
+.logo .r1{transform-origin:50% 50%;animation:spin 18s linear infinite}
+.logo .r2{transform-origin:50% 50%;animation:spin 26s linear infinite reverse}
+.logo text{font-family:"Plus Jakarta Sans",sans-serif;font-weight:800}
+@media(max-width:600px){.cov .in{max-width:none}.logo{position:relative;right:auto;top:auto;transform:none;width:60vw;height:60vw;margin:20px auto 0;display:block}}
+</style>
+<div class="cov" style="display:contents">
+<svg class="deco" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+ <use href="#arch" x="-60" y="700" stroke="#14104A"/><use href="#arch" x="1260" y="-160" stroke="#3B3489" transform="rotate(180 1460 -60)"/>
+</svg>
+<div class="in">
+ <h1 data-a style="--i:0">Writing Task 2:<br>from <b>5.0</b> to <b>7.0</b></h1>
+ <p class="lead" data-a style="--i:1">One question, three essays, and exactly what changes at each band.</p>
+ <p data-a style="--i:2">Template · grading · vocabulary · grammar · tips</p>
+</div>
+<svg class="logo" viewBox="-150 -150 300 300" data-a style="--i:1">
+ <g class="r1"><circle r="140" fill="none" stroke="#B9A8E8" stroke-width="2" stroke-dasharray="6 12"/></g>
+ <g class="r2"><circle r="118" fill="none" stroke="#C8962E" stroke-width="10" stroke-dasharray="180 560"/></g>
+ <circle r="96" fill="#14104A"/>
+ <circle r="96" fill="none" stroke="#B9A8E8" stroke-width="2"/>
+ <text y="18" text-anchor="middle" font-size="58" fill="#fff">7.0</text>
+ <text y="54" text-anchor="middle" font-size="15" fill="#C8962E" letter-spacing="1">WRITING</text>
+</svg>
+</div>
+</div></section>
+
+<!-- 2 TASK -->
+<section class="slide"><div class="stage">
+<svg class="deco" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><g class="spin" style="transform-origin:1450px 760px"><use href="#ring" x="1450" y="760" stroke="#B9A8E8" opacity=".35"/></g></svg>
+<div class="in" style="justify-content:center">
+ <h2 data-a style="--i:0">Today's question</h2>
+ <div class="card" data-a style="--i:1;max-width:78%">
+  <p class="lead" style="font-size:2.3cqw;line-height:1.4">Some people believe that governments should be responsible for solving environmental problems, while others think that individuals should take action.</p>
+  <p class="lead" style="font-size:2.3cqw;margin-top:1.2cqw;color:var(--gold);font-weight:700">Discuss both views and give your own opinion.</p>
+ </div>
+ <ol data-a style="--i:2;max-width:78%">
+  <li><span><b>Discuss view 1:</b> why governments should act.</span></li>
+  <li><span><b>Discuss view 2:</b> why individuals should act.</span></li>
+  <li><span><b>Give your opinion</b> in the introduction and keep it to the end.</span></li>
+ </ol>
+</div>
+</div></section>
+
+<!-- 3 GRADING -->
+<section class="slide"><div class="stage">
+<svg class="deco" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#arch" x="1240" y="740" stroke="#14104A"/></svg>
+<div class="in">
+ <h2 data-a style="--i:0">How your essay is graded</h2>
+ <div class="grid" style="grid-template-columns:repeat(4,1fr)">
+  <div class="card" data-a style="--i:1"><p style="color:var(--gold);font-weight:800;font-size:1.8cqw">TR · 25%</p><p><b style="color:#fff">Task Response.</b> Did you answer every part, with a clear opinion and developed ideas?</p></div>
+  <div class="card" data-a style="--i:2"><p style="color:var(--gold);font-weight:800;font-size:1.8cqw">CC · 25%</p><p><b style="color:#fff">Coherence and Cohesion.</b> Logical paragraphs, one idea each, natural linking.</p></div>
+  <div class="card" data-a style="--i:3"><p style="color:var(--gold);font-weight:800;font-size:1.8cqw">LR · 25%</p><p><b style="color:#fff">Lexical Resource.</b> Range, precision, collocations, spelling.</p></div>
+  <div class="card" data-a style="--i:4"><p style="color:var(--gold);font-weight:800;font-size:1.8cqw">GRA · 25%</p><p><b style="color:#fff">Grammar.</b> Variety of structures and how many sentences are error-free.</p></div>
+ </div>
+ <ol data-a style="--i:5">
+  <li><span><b>Overall = average of the four</b>, rounded to the nearest half band: 6, 6, 5, 6 = 5.75 → <b>6.0</b>.</span></li>
+  <li><span><b>Task 2 counts twice as much as Task 1</b> in your Writing score.</span></li>
+  <li><span><b>Under 250 words</b> lowers Task Response, however good the English is.</span></li>
+ </ol>
+</div>
+</div></section>
+
+<!-- 4 BAND LADDER -->
+<section class="slide"><div class="stage">
+<style>
+.lad{display:grid;gap:.9cqw}
+.step{display:grid;grid-template-columns:7cqw 1fr;gap:1.6cqw;align-items:center}
+.band{height:4.4cqw;border-radius:1cqw;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:1.9cqw;color:#fff}
+.step:last-child .band{background:var(--gold);color:var(--deep)}
+@media(max-width:600px){.step{grid-template-columns:56px 1fr}.band{height:40px;font-size:16px}}
+</style>
+<div class="in">
+ <h2 data-a style="--i:0">What each band looks like</h2>
+ <div class="lad">
+  <div class="step" data-a style="--i:1"><div class="band">5.0</div><p>Position unclear or mixed. Ideas are <b style="color:#fff">listed, not explained</b>. Basic words, repetition, frequent errors. Mostly simple sentences.</p></div>
+  <div class="step" data-a style="--i:2"><div class="band">5.5</div><p>A mix of 5s and 6s: for example a <b style="color:#fff">clear position</b>, but thin ideas and frequent grammar slips.</p></div>
+  <div class="step" data-a style="--i:3"><div class="band">6.0</div><p>Clear opinion, relevant ideas, <b style="color:#fff">some not fully developed</b>. Enough vocabulary. Simple and complex sentences; errors do not block meaning.</p></div>
+  <div class="step" data-a style="--i:4"><div class="band">6.5</div><p>A mix of 6s and 7s: for example <b style="color:#fff">well-developed ideas</b>, but word choice or grammar still slips.</p></div>
+  <div class="step" data-a style="--i:5"><div class="band">7.0</div><p>Clear position throughout. <b style="color:#fff">Every idea extended and supported.</b> Less common words and collocations. Many error-free complex sentences.</p></div>
+ </div>
+</div>
+</div></section>
+
+<!-- 5 TEMPLATE -->
+<section class="slide"><div class="stage">
+<style>
+.tpl{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2cqw}
+.tpl .card p:first-child{color:var(--gold);font-weight:800;font-size:1.6cqw;margin-bottom:.4cqw}
+.tpl em{font-style:normal;color:var(--lav)}
+</style>
+<div class="in">
+ <h2 data-a style="--i:0">The 4-paragraph template (260 to 290 words)</h2>
+ <div class="tpl">
+  <div class="card" data-a style="--i:1"><p>1 · Introduction (2 sentences)</p><p>While some argue that <em>[view 1]</em>, others maintain that <em>[view 2]</em>. In my view, <em>[your opinion + short reason]</em>.</p></div>
+  <div class="card" data-a style="--i:2"><p>2 · Body: view you disagree with</p><p>Those who believe <em>[view]</em> point out that <em>[reason]</em>. For instance, <em>[example]</em>. As a result, <em>[effect]</em>.</p></div>
+  <div class="card" data-a style="--i:3"><p>3 · Body: your view</p><p>However, I would argue that <em>[your view]</em>, since <em>[reason]</em>. A clear example of this is <em>[example]</em>, which shows that <em>[link back]</em>.</p></div>
+  <div class="card" data-a style="--i:4"><p>4 · Conclusion (2 sentences)</p><p>In conclusion, while <em>[view 1 has some value]</em>, I believe that <em>[your opinion]</em> because <em>[main reason]</em>.</p></div>
+ </div>
+ <p data-a style="--i:5">Put your strongest view <b style="color:#fff">last</b>, so the essay builds towards your opinion.</p>
+</div>
+</div></section>
+
+<!-- 6 ESSAY 5.0 -->
+<section class="slide"><div class="stage">
+<style>
+.ess{display:grid;grid-template-columns:2.2fr 1fr;gap:2cqw;flex:1;min-height:0}
+.txt{background:#fff;color:#1d1a3d;border-radius:1.2cqw;padding:1.6cqw 2cqw;overflow:auto}
+.txt p{color:#1d1a3d;font-size:1.06cqw;line-height:1.5;margin-bottom:.6cqw}
+mark.e{background:none;color:inherit;border-bottom:.22cqw solid #C8962E;background:#C8962E26}
+mark.g{background:#B9A8E855;color:inherit;border-radius:.3cqw;padding:0 .2cqw}
+.why{display:flex;flex-direction:column;gap:1cqw}
+.why ol>li{grid-template-columns:2.6cqw 1fr}
+.why ol>li::before{width:2.3cqw;height:2.3cqw;font-size:1.2cqw}
+.why li{font-size:1.28cqw}
+.sc{display:flex;flex-wrap:wrap;gap:.6cqw}
+@media(max-width:600px){.ess{grid-template-columns:1fr}.txt p{font-size:14px}.why li{font-size:14px}.why ol>li{grid-template-columns:28px 1fr}.why ol>li::before{width:24px;height:24px;font-size:12px}}
+</style>
+<div class="in">
+ <h2 data-a style="--i:0">Essay at band <b>5.0</b> <span style="font-size:1.6cqw;font-weight:600;color:var(--mute)">(134 words)</span></h2>
+ <div class="ess">
+  <div class="txt" data-a style="--i:1">
+   <p>Nowadays <mark class="e">environment is very big problem</mark> in the world. Some people think <mark class="e">government must</mark> solve this problem, but other people think <mark class="e">people must do it</mark>. In this essay I will discuss both views.</p>
+   <p>Firstly, <mark class="e">government have</mark> a lot of money and power. They can make laws and ban plastic bags. For example in my country government <mark class="e">ban</mark> plastic bags in some shops. Also government can build <mark class="e">recycling factory</mark>. So government is very important for environment.</p>
+   <p>Secondly, people also can <mark class="e">help to environment</mark>. They can use bus instead of car and they can not throw rubbish on street. If <mark class="e">every people</mark> do this, the environment will be <mark class="e">more better</mark>. But many people don't care about environment because they are busy.</p>
+   <p>In conclusion, I think government and people <mark class="e">both must solve</mark> environment problems. Both are important.</p>
+  </div>
+  <div class="why">
+   <div class="sc" data-a style="--i:2"><span class="chip">TR <i>5</i></span><span class="chip">CC <i>5</i></span><span class="chip">LR <i>5</i></span><span class="chip">GRA <i>5</i></span></div>
+   <ol data-a style="--i:3">
+    <li><span><b>Under 250 words</b> and the opinion appears only at the end.</span></li>
+    <li><span><b>Ideas listed, not explained:</b> "build recycling factory" with no reason or result.</span></li>
+    <li><span><b>Repetition:</b> "government" 9 times, "environment" 7 times.</span></li>
+    <li><span><b>Basic errors</b> with articles, plurals and agreement (marked).</span></li>
+   </ol>
+  </div>
+ </div>
+</div>
+</div></section>
+
+<!-- 7 ESSAY 6.0 -->
+<section class="slide"><div class="stage">
+<div class="in">
+ <h2 data-a style="--i:0">Essay at band <b>6.0</b> <span style="font-size:1.6cqw;font-weight:600;color:var(--mute)">(250 words)</span></h2>
+ <div class="ess">
+  <div class="txt" data-a style="--i:1">
+   <p>Environmental problems such as air pollution and climate change are becoming more serious every year. Some people argue that governments should solve these problems, while others believe that individuals should take responsibility. In my opinion, both have a role, but governments should lead.</p>
+   <p>On the one hand, governments have the power and money to make big changes. They can introduce laws that limit pollution from factories and cars, and they can invest in renewable energy such as solar and wind power. For example, many European countries have banned single-use plastic, which has reduced plastic waste <mark class="e">a lot</mark>. Individuals cannot achieve such results alone. In addition, only governments can build large projects such as metro systems, which reduce the number of cars on the roads.</p>
+   <p>On the other hand, people also need to change their habits. If citizens use public transport, recycle their rubbish and save electricity at home, this can make a big difference when millions of people do it together. For instance, if every family in a city turned off unnecessary lights, the total energy saving would be large. Moreover, people can choose to buy products from companies <mark class="e">which care</mark> about the environment, and this <mark class="e">put</mark> pressure on businesses to change.</p>
+   <p>In conclusion, although individuals can help to protect the environment, I believe that governments should be mainly responsible because they can make laws and invest large amounts of money. However, the best results will come when both work together, so governments should also educate people about these problems.</p>
+  </div>
+  <div class="why">
+   <div class="sc" data-a style="--i:2"><span class="chip">TR <i>6</i></span><span class="chip">CC <i>6</i></span><span class="chip">LR <i>6</i></span><span class="chip">GRA <i>6</i></span></div>
+   <ol data-a style="--i:3">
+    <li><span><b>Clear opinion</b> in the introduction and conclusion.</span></li>
+    <li><span><b>Ideas relevant but general:</b> "make a big difference" is not explained.</span></li>
+    <li><span><b>Mechanical linking:</b> On the one hand / On the other hand / Moreover.</span></li>
+    <li><span><b>Some slips:</b> "this put" (agreement), "a lot" (informal).</span></li>
+   </ol>
+  </div>
+ </div>
+</div>
+</div></section>
+
+<!-- 8 ESSAY 7.0 -->
+<section class="slide"><div class="stage">
+<div class="in">
+ <h2 data-a style="--i:0">Essay at band <b>7.0</b> <span style="font-size:1.6cqw;font-weight:600;color:var(--mute)">(269 words)</span></h2>
+ <div class="ess">
+  <div class="txt" data-a style="--i:1">
+   <p>Environmental degradation, from air pollution to climate change, has become one of the <mark class="g">most pressing issues</mark> of our time. While some argue that <mark class="g">tackling it</mark> is primarily the responsibility of governments, others maintain that change must start with individuals. In my view, although personal choices matter, only governments have the authority and resources to <mark class="g">bring about change</mark> on the scale required.</p>
+   <p>Those who emphasise individual responsibility point out that environmental damage is ultimately the sum of millions of daily decisions. <mark class="g">If households cut their energy consumption</mark>, recycle consistently and rely on public transport rather than private cars, the <mark class="g">cumulative impact</mark> can be considerable. Furthermore, consumers who favour environmentally responsible brands send a clear signal to businesses, encouraging them to adopt greener practices. Small changes, when multiplied across an entire population, are therefore far from insignificant.</p>
+   <p>However, I would argue that individual action, <mark class="g">however well-intentioned</mark>, cannot replace state intervention. Governments are able to <mark class="g">introduce legislation</mark> that applies to entire industries, such as strict emission limits for factories or a ban on single-use plastics, which several European countries have already implemented. In addition, only the state can fund large-scale infrastructure, for instance renewable energy plants and efficient rail networks, <mark class="g">without which</mark> citizens have few realistic green alternatives. Market forces alone rarely achieve this, because environmentally friendly options are often more expensive in the short term.</p>
+   <p>In conclusion, while individuals can and should contribute by changing their habits, I believe that governments must take the leading role, since they alone can regulate industry and provide the infrastructure that makes sustainable living possible. Ideally, state policy and personal responsibility should <mark class="g">reinforce each other</mark>.</p>
+  </div>
+  <div class="why">
+   <div class="sc" data-a style="--i:2"><span class="chip">TR <i>7</i></span><span class="chip">CC <i>7</i></span><span class="chip">LR <i>7</i></span><span class="chip">GRA <i>7</i></span></div>
+   <ol data-a style="--i:3">
+    <li><span><b>Same opinion</b> from first line to last.</span></li>
+    <li><span><b>Every idea extended:</b> reason, example, result.</span></li>
+    <li><span><b>Less common collocations</b> (highlighted).</span></li>
+    <li><span><b>Varied structures:</b> concession, conditional, relative clauses.</span></li>
+   </ol>
+  </div>
+ </div>
+</div>
+</div></section>
+
+<!-- 9 ONE SENTENCE, FIVE BANDS -->
+<section class="slide"><div class="stage">
+<style>
+.up{display:grid;gap:.8cqw}
+.row{display:grid;grid-template-columns:7cqw 1fr;gap:1.4cqw;align-items:center}
+.row .s{background:var(--card);border-radius:1cqw;padding:1cqw 1.6cqw;color:#fff;font-size:1.6cqw}
+.row:last-child .s{border:1px solid var(--gold)}
+@media(max-width:600px){.row{grid-template-columns:56px 1fr}.row .s{font-size:15px;padding:10px 12px}}
+</style>
+<div class="in">
+ <h2 data-a style="--i:0">One idea, five bands</h2>
+ <div class="up">
+  <div class="row" data-a style="--i:1"><div class="band">5.0</div><div class="s">Government can make law and stop pollution, it is very good.</div></div>
+  <div class="row" data-a style="--i:2"><div class="band">5.5</div><div class="s">The government can make laws to stop pollution, so it is very important.</div></div>
+  <div class="row" data-a style="--i:3"><div class="band">6.0</div><div class="s">Governments can introduce laws that limit pollution from factories and cars.</div></div>
+  <div class="row" data-a style="--i:4"><div class="band">6.5</div><div class="s">Governments are able to pass laws which limit factory emissions, and this can reduce pollution quickly.</div></div>
+  <div class="row" data-a style="--i:5"><div class="band">7.0</div><div class="s">Governments can introduce legislation that applies to entire industries, such as strict emission limits for factories.</div></div>
+ </div>
+ <p data-a style="--i:6">Each step adds one thing: correct grammar → a precise verb → a relative clause → a result → an exact example.</p>
+</div>
+</div></section>
+
+<!-- 10 VOCABULARY -->
+<section class="slide"><div class="stage">
+<style>
+.swap{display:grid;grid-template-columns:repeat(2,1fr);gap:.8cqw 2cqw}
+.sw{display:grid;grid-template-columns:1fr 2.4cqw 1.25fr;align-items:center;background:var(--card);border-radius:1cqw;padding:.9cqw 1.4cqw}
+.sw span{font-size:1.45cqw}.sw span:first-child{color:var(--mute);text-decoration:line-through;text-decoration-color:#C8962E99}
+.sw span:nth-child(2){color:var(--gold);text-align:center;font-weight:800}.sw span:last-child{color:#fff;font-weight:700}
+@media(max-width:600px){.swap{grid-template-columns:1fr}.sw{grid-template-columns:1fr 24px 1.2fr;padding:10px 12px}.sw span{font-size:14px}}
+</style>
+<div class="in">
+ <h2 data-a style="--i:0">Vocabulary: 5.0 words → 7.0 words</h2>
+ <div class="swap">
+  <div class="sw" data-a style="--i:1"><span>big problem</span><span>→</span><span>a pressing issue</span></div>
+  <div class="sw" data-a style="--i:1"><span>solve</span><span>→</span><span>tackle / address</span></div>
+  <div class="sw" data-a style="--i:2"><span>make laws</span><span>→</span><span>introduce legislation</span></div>
+  <div class="sw" data-a style="--i:2"><span>ban plastic bags</span><span>→</span><span>impose a ban on plastic bags</span></div>
+  <div class="sw" data-a style="--i:3"><span>give money</span><span>→</span><span>invest in / fund</span></div>
+  <div class="sw" data-a style="--i:3"><span>pollution goes down</span><span>→</span><span>cut carbon emissions</span></div>
+  <div class="sw" data-a style="--i:4"><span>people don't care</span><span>→</span><span>many citizens remain indifferent</span></div>
+  <div class="sw" data-a style="--i:4"><span>tell people</span><span>→</span><span>raise public awareness</span></div>
+  <div class="sw" data-a style="--i:5"><span>very important</span><span>→</span><span>essential / crucial</span></div>
+  <div class="sw" data-a style="--i:5"><span>government must do it</span><span>→</span><span>it is the state's responsibility</span></div>
+ </div>
+ <p data-a style="--i:6">Learn words <b style="color:#fff">in pairs</b> (verb + noun): a rare word in the wrong partnership costs more than a simple word used well.</p>
+</div>
+</div></section>
+
+<!-- 11 GRAMMAR -->
+<section class="slide"><div class="stage">
+<style>
+.gr{display:grid;grid-template-columns:1.25fr 1fr;gap:2cqw}
+.gr .card p{font-size:1.38cqw}
+.gr q{quotes:none;color:#fff;font-weight:600}
+@media(max-width:600px){.gr{grid-template-columns:1fr}.gr .card p{font-size:14px}}
+</style>
+<div class="in">
+ <h2 data-a style="--i:0">Grammar that gets 7.0</h2>
+ <div class="gr">
+  <ol data-a style="--i:1">
+   <li><span><b>Concession:</b> <q>Although personal choices matter, only governments...</q></span></li>
+   <li><span><b>Relative clause:</b> <q>legislation that applies to entire industries</q></span></li>
+   <li><span><b>Conditional:</b> <q>If households cut their energy use, the impact would be considerable.</q></span></li>
+   <li><span><b>Passive:</b> <q>Strict limits have been introduced in many countries.</q></span></li>
+   <li><span><b>Preposition + which:</b> <q>infrastructure, without which citizens have few alternatives</q></span></li>
+  </ol>
+  <div class="card" data-a style="--i:2">
+   <p style="color:var(--gold);font-weight:800;font-size:1.6cqw;margin-bottom:.8cqw">Errors that keep you at 5.0</p>
+   <p>government have → <b style="color:#fff">governments have</b></p>
+   <p>every people → <b style="color:#fff">everyone / all people</b></p>
+   <p>more better → <b style="color:#fff">better</b></p>
+   <p>help to environment → <b style="color:#fff">help the environment</b></p>
+   <p>is very big problem → <b style="color:#fff">is a very big problem</b></p>
+   <p>affect on → <b style="color:#fff">affect</b> (no preposition)</p>
+  </div>
+ </div>
+</div>
+</div></section>
+
+<!-- 12 TIPS -->
+<section class="slide"><div class="stage">
+<svg class="deco" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><g class="spin" style="transform-origin:1480px 140px"><use href="#ring" x="1480" y="140" stroke="#B9A8E8" opacity=".3"/></g><use href="#arch" x="1200" y="760" stroke="#14104A"/></svg>
+<div class="in">
+ <h2 data-a style="--i:0">Tips for the exam</h2>
+ <ol data-a style="--i:1;max-width:80%">
+  <li><span><b>Plan for 5 minutes:</b> your opinion, two reasons, one example each.</span></li>
+  <li><span><b>Answer every part</b> of the question: here, both views and your opinion.</span></li>
+  <li><span><b>Paraphrase the question</b> in the introduction instead of copying it.</span></li>
+  <li><span><b>One main idea per paragraph,</b> developed with a reason, an example and a result.</span></li>
+  <li><span><b>Keep the same opinion</b> from the introduction to the conclusion.</span></li>
+  <li><span><b>Write 260 to 290 words</b> and keep 3 minutes to check articles, plurals and agreement.</span></li>
+  <li><span><b>Formal style only:</b> no "a lot", "kids", "stuff", contractions or bullet points.</span></li>
+ </ol>
+</div>
+</div></section>
+
+<!-- 13 CHECKLIST (animated list) -->
+<section class="slide"><div class="stage">
+<style>
+.chk ol{gap:1.2cqw}
+.chk ol>li{opacity:0;transform:translateX(-3cqw);transition:opacity .6s,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*220ms + 300ms)}
+.on .chk ol>li{opacity:1;transform:none}
+.chk li{font-size:1.9cqw;color:#fff}
+@media(max-width:600px){.chk li{font-size:17px}}
+</style>
+<svg class="deco" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><use href="#arch" x="-80" y="720" stroke="#14104A"/><g class="spin" style="transform-origin:1400px 450px"><use href="#ring" x="1400" y="450" stroke="#C8962E" opacity=".35"/></g></svg>
+<div class="in chk" style="justify-content:center">
+ <h2 data-a style="--i:0">Before you hand it in</h2>
+ <ol>
+  <li style="--i:1">My opinion is clear in the introduction.</li>
+  <li style="--i:2">I discussed both views.</li>
+  <li style="--i:3">Each body paragraph has a reason and an example.</li>
+  <li style="--i:4">My conclusion repeats the same opinion.</li>
+  <li style="--i:5">I used at least three 7.0 structures.</li>
+  <li style="--i:6">I wrote 260 words or more and checked my errors.</li>
+ </ol>
+</div>
+</div></section>
+
+</main>
+
+<nav class="nav">
+ <button id="prev" aria-label="Previous slide">‹</button>
+ <span class="count" id="count">1 / 13</span>
+ <button id="next" aria-label="Next slide">›</button>
+</nav>
+
+<script>
+{
+const deck=document.getElementById('deck');
+const slides=[...deck.querySelectorAll('.slide')];
+const count=document.getElementById('count');
+const bar=document.getElementById('bar');
+let cur=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:'smooth',inline:'start',block:'nearest'})};
+const io=new IntersectionObserver(es=>{for(const e of es){const st=e.target.querySelector('.stage');if(e.isIntersecting){st.classList.add('on');cur=slides.indexOf(e.target);count.textContent=(cur+1)+' / '+slides.length;bar.style.width=((cur+1)/slides.length*100)+'%'}else st.classList.remove('on')}},{root:deck,threshold:.6});
+slides.forEach(s=>io.observe(s));
+document.getElementById('prev').addEventListener('click',()=>go(cur-1));
+document.getElementById('next').addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1)});
+}
+</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ import WordGames from "./WordGames";
 import LoginScene from "./LoginScene";
 import MockHub, { MockStrip, LessonMocks, MockFrame } from "./MockHub";
 import ReelsPage from "./ReelsPage";
+import TopicsPage from "./TopicsPage";
 import InstallHint from "./InstallHint";
 import { MOCKS } from "./mockTests";
 import { t, useLang, LangSwitch } from "./i18n";
@@ -154,6 +155,14 @@ const FB = {
   },
   setReels: async (items) => {
     await setDoc(doc(db, "config", "reels"), { items });
+  },
+  // Topics progress (presentation, discussion, test, mock per topic), in the student's submissions document.
+  getTopics: async (email) => {
+    const snap = await getDoc(doc(db, "submissions", email));
+    return snap.exists() ? (snap.data().topics || {}) : {};
+  },
+  setTopics: async (email, topics) => {
+    await setDoc(doc(db, "submissions", email), { topics }, { merge: true });
   },
   // Reels the student saved (ids), in the student's own submissions document.
   getReelsSaved: async (email) => {
@@ -2703,6 +2712,7 @@ const ICONS = {
   logout:<path d="M10 4H5a1 1 0 00-1 1v14a1 1 0 001 1h5M15 8l4 4-4 4M19 12H9"/>,
   search:<><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></>,
   menu:<path d="M4 7h16M4 12h16M4 17h16"/>,
+  layers:<><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></>,
   play:<><rect x="6" y="3" width="12" height="18" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/></>,
 };
 const Icon = ({ name, size = 20 }) => (
@@ -2749,6 +2759,7 @@ function AppShell({ session, page, setPage, logout, isAdmin, modules, setCurrent
         {item("course","Dashboard","home")}
         {item("daily","Daily English","sun")}
         {item("courses","My Courses","courses")}
+        {item("topics","Topics","layers")}
         {item("reels","Reels","play")}
         {item("mocks","Mock Tests","timer")}
         {item("assignments","Assignments","tasks")}
@@ -4525,6 +4536,9 @@ export default function App() {
     page === "dashboard" ? <Dashboard session={session} modules={modules} /> :
     page === "skeletons" ? <SkeletonsPage /> :
     page === "daily" ? <DailyPage /> :
+    page === "topics" ? <TopicsPage key={session.email} email={session.email}
+      store={{ load: () => FB.getTopics(session.email), save: (v) => FB.setTopics(session.email, v) }}
+      onWrite={() => { setPage("essays"); window.scrollTo(0, 0); }} /> :
     page === "reels" ? <ReelsPage key={session.email} email={session.email} isAdmin={isAdmin}
       feed={{ load: FB.getReels, save: FB.setReels }}
       saved={{ load: () => FB.getReelsSaved(session.email), save: (ids) => FB.setReelsSaved(session.email, ids) }} /> :

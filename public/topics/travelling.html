@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Travelling</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#2E2A78;--deep:#221F5E;--navy:#1E2A5E;--lav:#B9B2E8;--ochre:#C8963E;--ochre2:#E2B866;--ink:#fff;--soft:rgba(255,255,255,.78);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#15133d;overflow:hidden}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center;background:var(--bg);overflow:hidden;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.slide{position:absolute;inset:0;padding:64px 90px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transition:opacity .5s;z-index:2}
+.slide.on{opacity:1;visibility:visible}
+.slide.on .in{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.slide.on .in:nth-child(2){animation-delay:.12s}.slide.on .in:nth-child(3){animation-delay:.24s}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.slide.on .pop{animation:pop .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+h1{font-size:76px;line-height:1.02;margin:0;font-weight:800;letter-spacing:-.02em;max-width:720px}
+h2{font-size:46px;line-height:1.05;margin:0 0 24px;font-weight:800;letter-spacing:-.01em}
+h1 em,h2 em{font-style:normal;color:var(--ochre2)}
+p.sub{font-size:26px;color:var(--soft);margin:22px 0 0;max-width:680px}
+p.trl{font-size:20px;color:var(--lav);margin-top:14px}
+ol.list{list-style:none;margin:0;padding:0;display:grid;gap:12px 36px;counter-reset:n}
+ol.list.two{grid-template-columns:1fr 1fr}
+ol.list li{counter-increment:n;display:flex;gap:16px;align-items:flex-start;font-size:21px;line-height:1.3}
+ol.list.big li{font-size:23px}
+ol.list li::before{content:counter(n);flex:none;width:36px;height:36px;border-radius:50%;background:var(--ochre);color:var(--deep);font-weight:800;font-size:17px;display:grid;place-items:center;margin-top:-3px}
+.slide.on ol.list li,.slide.on .id,.slide.on .q,.slide.on .card{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+li b{color:#fff;font-weight:700}li>span{color:var(--soft)}
+.tr{display:block;font-style:normal;font-size:16px;line-height:1.3;color:var(--lav);margin-top:3px;font-weight:500}
+.tr b{display:inline!important;color:var(--ochre2)!important;font-size:12px!important;font-weight:800;margin:0 6px 0 0;letter-spacing:.04em}
+.tr b:nth-of-type(2){margin-left:12px}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(185,178,232,.25);border-radius:22px;padding:16px 14px 14px;text-align:center}
+.card svg{width:110px;height:90px;display:block;margin:0 auto 6px;overflow:visible}
+.card>b{display:block;font-size:22px}.card>span{font-size:15px;color:var(--soft)}.card .tr{font-size:14px;margin-top:4px}
+.idioms{display:grid;grid-template-columns:1fr 1fr;gap:11px 22px}
+.id{background:rgba(255,255,255,.07);border-left:4px solid var(--ochre);border-radius:14px;padding:8px 16px}
+.id>b{display:block;font-size:20px;color:var(--ochre2)}.id>span{font-size:15px;color:var(--soft)}
+.ex{display:grid;gap:14px}
+.q{background:rgba(255,255,255,.07);border-radius:16px;padding:14px 22px;font-size:21px;line-height:1.4}
+.q small{display:block;color:var(--lav);font-size:16px;margin-bottom:4px}
+.q mark{background:none;color:var(--ochre2);font-weight:700}
+.quiz .q{cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.quiz .ans{flex:none;min-width:210px;text-align:center;border:2px dashed var(--lav);border-radius:12px;padding:6px 12px;color:var(--lav);font-weight:700;font-size:18px}
+.quiz .q.show .ans{border:2px solid var(--ochre);background:var(--ochre);color:var(--deep)}
+.cue{display:grid;grid-template-columns:1.05fr 1fr;gap:28px}
+.box{background:rgba(255,255,255,.07);border-radius:20px;padding:22px 26px;font-size:20px;line-height:1.45}
+.box h3{margin:0 0 10px;font-size:24px;color:var(--ochre2)}
+.box ul{margin:6px 0 0;padding-left:22px}
+.emblem{position:absolute;right:100px;top:50%;width:340px;height:340px;transform:translateY(-50%);z-index:1;overflow:visible}
+.orbit{transform-origin:150px 150px;animation:spin 24s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bob{animation:bob 2.2s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-6px)}}
+.bounce{animation:bounce 1.1s cubic-bezier(.5,0,.5,1) infinite alternate}
+@keyframes bounce{from{transform:translateY(-14px)}to{transform:translateY(4px)}}
+.sway{transform-origin:55px 20px;animation:sway 2.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.roll{transform-box:fill-box;transform-origin:center;animation:spin 2s linear infinite}
+.fly{animation:fly 3s ease-in-out infinite alternate}
+@keyframes fly{from{transform:translate(-8px,6px)}to{transform:translate(8px,-6px)}}
+.drive{animation:drive 2.6s ease-in-out infinite alternate}
+@keyframes drive{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+.wave{animation:drive 1.6s ease-in-out infinite alternate}
+.blink{animation:blink 2.4s infinite}
+@keyframes blink{0%,80%,100%{opacity:0}85%{opacity:1}}
+nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:20;font:600 15px "Plus Jakarta Sans",sans-serif;color:#fff}
+nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(34,31,94,.85);color:#fff;font-size:20px;cursor:pointer}
+nav button:focus-visible{outline:2px solid var(--ochre2);outline-offset:2px}
+#prog{position:absolute;left:0;bottom:0;height:5px;background:var(--ochre);transition:width .4s;z-index:6}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="wrap"><div id="stage"><svg class="deco" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="1210" cy="-40" r="230" fill="none" stroke="#1E2A5E" stroke-width="60"/>
+<circle cx="1210" cy="-40" r="320" fill="none" stroke="#B9B2E8" stroke-opacity=".18" stroke-width="2"/>
+<path d="M-60 720 A260 260 0 0 1 460 720" fill="none" stroke="#1E2A5E" stroke-width="54"/>
+<path d="M10 720 A190 190 0 0 1 390 720" fill="none" stroke="#B9B2E8" stroke-opacity=".25" stroke-width="2"/></svg><canvas id="fx"></canvas>
+<section class="slide"><h1 class="in">Travel and <em>trips</em></h1><p class="sub in">Talk about journeys, holidays and places you have visited.</p><p class="sub trl in">Путешествия · Саяхат</p>
+<svg class="emblem pop" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="138" fill="#1E2A5E"/>
+<g class="orbit"><circle cx="150" cy="150" r="138" fill="none" stroke="#B9B2E8" stroke-opacity=".55" stroke-width="2" stroke-dasharray="6 10"/><circle cx="150" cy="12" r="9" fill="#C8963E"/></g>
+<g transform="translate(62 82) scale(1.6)"><g class="fly"><path d="M10 50 L96 34 Q104 34 102 40 L20 60 Z" fill="#fff"/><path d="M48 44 L36 18 L48 16 L66 40 Z" fill="#B9B2E8"/><path d="M52 52 L44 76 L56 76 L66 50 Z" fill="#B9B2E8"/><path d="M14 52 L8 38 L16 38 L24 50 Z" fill="#E2B866"/></g></g></svg></section><section class="slide"><h2 class="in">Travel <em>essentials</em></h2><div class="icons"><div class="card"><svg viewBox="0 0 110 90"><g class="fly"><path d="M10 50 L96 34 Q104 34 102 40 L20 60 Z" fill="#fff"/><path d="M48 44 L36 18 L48 16 L66 40 Z" fill="#B9B2E8"/><path d="M52 52 L44 76 L56 76 L66 50 Z" fill="#B9B2E8"/><path d="M14 52 L8 38 L16 38 L24 50 Z" fill="#E2B866"/></g></svg><b>a plane</b><span>take a flight</span><em class="tr"><b>RU</b>самолёт<b>KZ</b>ұшақ</em></div><div class="card"><svg viewBox="0 0 110 90"><g class="drive"><rect x="18" y="16" width="74" height="52" rx="12" fill="#B9B2E8"/><rect x="26" y="24" width="24" height="18" rx="3" fill="#2E2A78"/><rect x="60" y="24" width="24" height="18" rx="3" fill="#2E2A78"/><circle cx="34" cy="58" r="4" fill="#E2B866"/><circle cx="76" cy="58" r="4" fill="#E2B866"/><circle cx="34" cy="76" r="6" fill="#fff"/><circle cx="76" cy="76" r="6" fill="#fff"/></g></svg><b>a train</b><span>catch a train</span><em class="tr"><b>RU</b>поезд<b>KZ</b>пойыз</em></div><div class="card"><svg viewBox="0 0 110 90"><g class="bob" style="animation-delay:0.3s"><rect x="42" y="10" width="26" height="14" rx="5" fill="none" stroke="#fff" stroke-width="5"/><rect x="22" y="22" width="66" height="56" rx="10" fill="#C8963E"/><line x1="40" y1="22" x2="40" y2="78" stroke="#2E2A78" stroke-width="3"/><line x1="70" y1="22" x2="70" y2="78" stroke="#2E2A78" stroke-width="3"/></g></svg><b>a suitcase</b><span>pack your suitcase</span><em class="tr"><b>RU</b>чемодан<b>KZ</b>чемодан</em></div><div class="card"><svg viewBox="0 0 110 90"><g class="bob" style="animation-delay:0.6s"><rect x="30" y="8" width="52" height="74" rx="6" fill="#1E2A5E" stroke="#B9B2E8" stroke-width="2"/><circle cx="56" cy="38" r="13" fill="none" stroke="#E2B866" stroke-width="3"/><line x1="43" y1="38" x2="69" y2="38" stroke="#E2B866" stroke-width="2"/><rect x="42" y="62" width="28" height="4" rx="2" fill="#E2B866"/></g></svg><b>a passport</b><span>show your passport</span><em class="tr"><b>RU</b>паспорт<b>KZ</b>төлқұжат</em></div><div class="card"><svg viewBox="0 0 110 90"><path d="M12 22 L38 14 L72 24 L98 16 V70 L72 78 L38 68 L12 76 Z" fill="#fff"/><path d="M38 14 V68 M72 24 V78" stroke="#B9B2E8" stroke-width="2"/><path d="M20 56 Q40 40 56 50 T90 34" fill="none" stroke="#C8963E" stroke-width="3" stroke-dasharray="5 4"/><g class="bounce"><path d="M80 8 a10 10 0 0 1 10 10 q0 8 -10 20 q-10 -12 -10 -20 a10 10 0 0 1 10 -10z" fill="#C84B4B"/><circle cx="80" cy="18" r="3.5" fill="#fff"/></g></svg><b>a map</b><span>find your way</span><em class="tr"><b>RU</b>карта<b>KZ</b>карта</em></div><div class="card"><svg viewBox="0 0 110 90"><rect x="26" y="14" width="58" height="70" rx="4" fill="#B9B2E8"/><g fill="#2E2A78"><rect x="34" y="22" width="12" height="10"/><rect x="64" y="22" width="12" height="10"/><rect x="34" y="40" width="12" height="10"/><rect x="64" y="40" width="12" height="10"/><rect x="48" y="64" width="14" height="20"/></g><rect class="blink" x="34" y="22" width="12" height="10" fill="#E2B866"/><rect class="blink" style="animation-delay:1.2s" x="64" y="40" width="12" height="10" fill="#E2B866"/></svg><b>a hotel</b><span>book a room</span><em class="tr"><b>RU</b>отель<b>KZ</b>қонақүй</em></div><div class="card"><svg viewBox="0 0 110 90"><rect x="14" y="26" width="82" height="52" rx="10" fill="#fff"/><rect x="36" y="16" width="26" height="14" rx="4" fill="#fff"/><circle cx="55" cy="52" r="17" fill="#1E2A5E"/><circle cx="55" cy="52" r="9" fill="#B9B2E8"/><circle class="blink" cx="84" cy="36" r="6" fill="#E2B866"/></svg><b>a camera</b><span>take photos</span><em class="tr"><b>RU</b>фотоаппарат<b>KZ</b>фотоаппарат</em></div><div class="card"><svg viewBox="0 0 110 90"><g class="bob" style="animation-delay:0.5s"><path d="M40 22 Q40 10 55 10 Q70 10 70 22" fill="none" stroke="#fff" stroke-width="5"/><rect x="26" y="20" width="58" height="64" rx="18" fill="#C8963E"/><rect x="36" y="50" width="38" height="24" rx="6" fill="#E2B866"/><line x1="36" y1="58" x2="74" y2="58" stroke="#2E2A78" stroke-width="2"/></g></svg><b>a backpack</b><span>travel light</span><em class="tr"><b>RU</b>рюкзак<b>KZ</b>арқа сөмке</em></div></div></section><section class="slide"><h2 class="in">Travel <em>vocabulary</em></h2><ol class="list two"><li><span><b>a trip</b>: a short visit somewhere<em class="tr"><b>RU</b>поездка<b>KZ</b>сапар</em></span></li><li><span><b>a journey</b>: the act of travelling<em class="tr"><b>RU</b>путь, дорога<b>KZ</b>жол, жолсапар</em></span></li><li><span><b>a destination</b><em class="tr"><b>RU</b>место назначения<b>KZ</b>баратын жер</em></span></li><li><span><b>a landmark</b>: a famous building or place<em class="tr"><b>RU</b>достопримечательность<b>KZ</b>көрнекті орын</em></span></li><li><span><b>accommodation</b>: where you stay<em class="tr"><b>RU</b>жильё<b>KZ</b>тұратын орын</em></span></li><li><span><b>an itinerary</b>: a travel plan<em class="tr"><b>RU</b>маршрут, план поездки<b>KZ</b>сапар бағдарламасы</em></span></li><li><span><b>a local</b>: a person who lives there<em class="tr"><b>RU</b>местный житель<b>KZ</b>жергілікті тұрғын</em></span></li><li><span><b>jet lag</b>: tiredness after a long flight<em class="tr"><b>RU</b>джетлаг<b>KZ</b>ұзақ ұшудан кейінгі шаршау</em></span></li></ol></section><section class="slide"><h2 class="in">Travel <em>collocations</em></h2><ol class="list two"><li><span><b>book</b> a flight / a hotel<em class="tr"><b>RU</b>забронировать рейс / отель<b>KZ</b>рейс / қонақүй брондау</em></span></li><li><span><b>pack</b> your suitcase<em class="tr"><b>RU</b>собрать чемодан<b>KZ</b>чемодан жинау</em></span></li><li><span><b>check in</b> at the airport<em class="tr"><b>RU</b>пройти регистрацию<b>KZ</b>тіркеуден өту</em></span></li><li><span><b>set off</b> early in the morning<em class="tr"><b>RU</b>отправиться в путь<b>KZ</b>жолға шығу</em></span></li><li><span><b>go sightseeing</b><em class="tr"><b>RU</b>осматривать достопримечательности<b>KZ</b>көрікті жерлерді аралау</em></span></li><li><span><b>travel light</b><em class="tr"><b>RU</b>путешествовать налегке<b>KZ</b>жеңіл жүкпен саяхаттау</em></span></li><li><span>a <b>package holiday</b><em class="tr"><b>RU</b>турпакет<b>KZ</b>туристік пакет</em></span></li><li><span><b>go abroad</b> / <b>travel abroad</b><em class="tr"><b>RU</b>поехать за границу<b>KZ</b>шетелге бару</em></span></li></ol></section><section class="slide"><h2 class="in">Common <em>mistakes</em></h2><ol class="list big"><li><span><b>a trip</b>, not "a travel": "How was your trip?"; <b>travel</b> is a verb or uncountable</span></li><li><span><b>go abroad</b>, never "go to abroad"</span></li><li><span><b>arrive in</b> a city or country, <b>arrive at</b> an airport or hotel</span></li><li><span><b>get on / off</b> a plane, train or bus; <b>get in / out of</b> a car or taxi</span></li><li><span><b>go on holiday</b> / <b>go on a trip</b>, not "go to holiday"</span></li></ol></section><section class="slide"><h2 class="in">Travel <em>idioms</em></h2><div class="idioms"><div class="id"><b>off the beaten track</b><span>far from tourist places</span><em class="tr"><b>RU</b>вдали от туристических троп<b>KZ</b>жұрт көп бармайтын жерде</em></div><div class="id"><b>itchy feet</b><span>a strong wish to travel</span><em class="tr"><b>RU</b>охота к перемене мест<b>KZ</b>бір орында отыра алмау</em></div><div class="id"><b>hit the road</b><span>start a journey</span><em class="tr"><b>RU</b>отправиться в путь<b>KZ</b>жолға шығу</em></div><div class="id"><b>catch the travel bug</b><span>start loving travel</span><em class="tr"><b>RU</b>заразиться любовью к путешествиям<b>KZ</b>саяхатқа құмартып кету</em></div><div class="id"><b>live out of a suitcase</b><span>travel all the time</span><em class="tr"><b>RU</b>жить на чемоданах<b>KZ</b>чемоданмен өмір сүру</em></div><div class="id"><b>in the middle of nowhere</b><span>very far from towns</span><em class="tr"><b>RU</b>у чёрта на куличках<b>KZ</b>ит өлген жерде</em></div><div class="id"><b>a home from home</b><span>a place as comfortable as home</span><em class="tr"><b>RU</b>как дома<b>KZ</b>өз үйіңдей жайлы орын</em></div><div class="id"><b>the trip of a lifetime</b><span>the best trip you will ever take</span><em class="tr"><b>RU</b>путешествие всей жизни<b>KZ</b>өмірдегі ең керемет сапар</em></div></div></section><section class="slide"><h2 class="in">Useful phrases in <em>IELTS answers</em></h2><div class="ex"><div class="q"><small>Part 1: Do you like travelling?</small>I love it. Ever since I <mark>caught the travel bug</mark> in Turkey, I've had <mark>itchy feet</mark>.</div><div class="q"><small>Part 1: How do you prepare for a trip?</small>I usually <mark>book</mark> everything online and <mark>travel light</mark>, with just a backpack.</div><div class="q"><small>Part 2: Describe a place you visited that you liked</small>We stayed in a guest house <mark>in the middle of nowhere</mark>, completely <mark>off the beaten track</mark>, and it felt like <mark>a home from home</mark>.</div><div class="q"><small>Part 3: Is business travel still necessary?</small>Some managers <mark>live out of a suitcase</mark>, but online meetings now save companies a lot of time and money.</div></div></section><section class="slide quiz"><h2 class="in">Fill the <em>gap</em></h2><div class="ex"><div class="q" tabindex="0">How was your ________ to Istanbul?<span class="ans" data-a="trip">tap to reveal</span></div><div class="q" tabindex="0">We need to ________ our flight early to get a good price.<span class="ans" data-a="book">tap to reveal</span></div><div class="q" tabindex="0">Please arrive two hours early to ________.<span class="ans" data-a="check in">tap to reveal</span></div><div class="q" tabindex="0">After the 12-hour flight I had terrible ________.<span class="ans" data-a="jet lag">tap to reveal</span></div><div class="q" tabindex="0">I've been home for a month and I already have ________.<span class="ans" data-a="itchy feet">tap to reveal</span></div></div></section><section class="slide"><h2 class="in">Speaking <em>practice</em></h2><div class="cue in">
+<div class="box"><h3>Part 2</h3>Describe a trip you really enjoyed.<br>You should say:<ul><li>where you went and who you went with</li><li>how you travelled there</li><li>what you did during the trip</li></ul>and explain why you enjoyed it so much.</div>
+<div class="box"><h3>Parts 1 and 3</h3><ul><li>Do you prefer travelling alone or with others?</li><li>What is the most popular destination in your country?</li><li>Is it better to travel abroad or in your own country?</li><li>How has cheap air travel changed the way people travel?</li><li>How does mass tourism affect local communities?</li></ul></div></div></section><section class="slide"><h2 class="in">Today we <em>learned</em></h2><ol class="list big"><li><span><b>Words:</b> trip, journey, destination, landmark, accommodation, itinerary</span></li><li><span><b>Collocations:</b> book a flight, check in, set off, go sightseeing, travel light</span></li><li><span><b>Grammar:</b> go abroad, arrive in / at, get on / get in</span></li><li><span><b>Idioms:</b> off the beaten track, itchy feet, in the middle of nowhere</span></li><li><span><b>Exam tip:</b> say "trip", never "a travel"</span></li></ol></section>
+<div id="prog"></div></div></div>
+<nav><button id="prev" aria-label="Previous slide">‹</button><span id="count">1 / 10</span><button id="next" aria-label="Next slide">›</button></nav>
+<script>
+{
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];let cur=0;
+const fit=()=>{const s=Math.min(innerWidth/1280,(innerHeight-70)/720);stage.style.transform=`scale(${s})`};addEventListener('resize',fit);fit();
+slides.forEach(sl=>sl.querySelectorAll('ol.list li,.id,.q,.card').forEach((el,i)=>el.style.animationDelay=(.25+i*.1)+'s'));
+const show=i=>{cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+document.getElementById('count').textContent=`${cur+1} / ${slides.length}`;document.getElementById('prog').style.width=((cur+1)/slides.length*100)+'%'};
+document.getElementById('prev').onclick=()=>show(cur-1);document.getElementById('next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key))show(cur-1)});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(cur+(d<0?1:-1));tx=null});
+document.querySelectorAll('.quiz .q').forEach(q=>{const t=()=>{q.classList.toggle('show');const a=q.querySelector('.ans');a.textContent=q.classList.contains('show')?a.dataset.a:'tap to reveal'};q.onclick=t;q.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();t()}}});
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');cv.width=1280;cv.height=720;
+const P=Array.from({length:36},()=>({x:Math.random()*1280,y:Math.random()*720,r:1+Math.random()*2.5,v:.15+Math.random()*.4,w:Math.random()*6,c:Math.random()<.35}));
+const tick=t=>{cx.clearRect(0,0,1280,720);for(const p of P){p.y-=p.v;p.x+=Math.sin(t/1500+p.w)*.3;if(p.y<-6){p.y=726;p.x=Math.random()*1280}
+cx.globalAlpha=.25+p.r/8;cx.fillStyle=p.c?'#E2B866':'#B9B2E8';cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill()}cx.globalAlpha=1;requestAnimationFrame(tick)};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(tick);
+show(0);
+}
+</script></body></html>

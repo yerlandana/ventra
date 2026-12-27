@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feeling Unwell B1-B2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom deck for B1/B2 health vocabulary
+   IDEA: the ALA IntraNet deck format, reused for an IELTS8 lesson
+   PICTURE: geometric arches and rings, animated IELTS8 mark on the cover
+   COLOUR and TYPE: indigo ground, white Plus Jakarta Sans, ochre accents, navy and lavender shapes
+   LAYOUT: 16:9 slides in a native horizontal scroller, numbered lists, short text */
+:root{--ind:#2F2878;--ind2:#3A3190;--navy:#1A1F5C;--lav:#B4A6EC;--gold:#D19B2C;--gold2:#E9BE5C;--w:#fff;--soft:rgba(255,255,255,.78)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%;background:#14174A;color:var(--w);font-family:"Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden}
+.deck{display:flex;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100dvh;display:grid;place-items:center;scroll-snap-align:start}
+.st{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:size;overflow:hidden;background:radial-gradient(120% 120% at 15% 10%,var(--ind2),var(--ind) 60%);padding:6cqh 6cqw}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column}
+h1{font-size:6.6cqw;line-height:1.02;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:3.6cqw;line-height:1.08;font-weight:800;letter-spacing:-.01em;margin-bottom:3.2cqh;text-wrap:balance}
+p,li,td{font-size:1.85cqw;line-height:1.4}
+.sm{font-size:1.45cqw;color:var(--soft)}
+b,.g{color:var(--gold2);font-weight:700}
+/* decor */
+.arch,.ring,.dot{position:absolute;z-index:1;pointer-events:none}
+.arch{border:1.1cqw solid var(--lav);border-bottom:0;border-radius:50cqw 50cqw 0 0;opacity:.35;transform-origin:bottom}
+.arch.n{border-color:var(--navy);opacity:.9}
+.ring{border-radius:50%;border:.8cqw solid var(--navy);opacity:.9}
+.ring.l{border-color:var(--lav);opacity:.35}
+.dot{border-radius:50%;background:var(--gold);opacity:.85}
+/* animation */
+.a{opacity:0;transform:translateY(3cqh)}
+.on .a{animation:up .7s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i,0)*85ms + 120ms)}
+.on .arch{animation:rise 1.1s cubic-bezier(.2,.7,.2,1) both}
+.on .ring,.on .dot{animation:pop 1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes up{to{opacity:1;transform:none}}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+/* lists */
+ol.nl{list-style:none;counter-reset:n;display:grid;gap:2.2cqh}
+ol.nl li{counter-increment:n;display:flex;gap:1.4cqw;align-items:flex-start}
+ol.nl li::before{content:counter(n);flex:none;width:3.3cqw;height:3.3cqw;border-radius:50%;background:var(--gold);color:var(--navy);font-weight:800;font-size:1.6cqw;display:grid;place-items:center;margin-top:-.2cqw}
+ol.two{grid-template-columns:1fr 1fr;column-gap:4cqw}
+.v strong{font-weight:700}
+.v span{display:block;font-size:1.45cqw;color:var(--soft);margin-top:.3cqh}
+.card{background:rgba(26,31,92,.55);border:1px solid rgba(180,166,236,.25);border-radius:1.4cqw;padding:2.6cqh 2cqw}
+.ans{color:var(--gold2);font-weight:800}
+.ru{font-style:normal;font-weight:500;color:var(--lav);font-size:.82em}
+.ru.blk{display:block;font-size:1.45cqw;margin-top:.3cqh}
+</style>
+
+<main class="deck" id="deck">
+
+<!-- 1 cover -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:44cqw;height:44cqh;right:-4cqw;bottom:0"></div>
+  <div class="arch" style="width:30cqw;height:30cqh;right:3cqw;bottom:0"></div>
+  <div class="ring l" style="width:16cqw;height:16cqw;right:30cqw;top:-6cqw"></div>
+  <div class="dot" style="width:1.6cqw;height:1.6cqw;right:12cqw;top:16cqh"></div>
+  <div class="in" style="justify-content:center">
+    <svg class="logo" viewBox="0 0 120 120" style="width:11cqw;margin-bottom:4cqh">
+      <circle class="lc" cx="60" cy="60" r="54" fill="none" stroke="#D19B2C" stroke-width="7"/>
+      <circle class="l8" cx="60" cy="43" r="15" fill="none" stroke="#fff" stroke-width="7"/>
+      <circle class="l8 b" cx="60" cy="77" r="19" fill="none" stroke="#fff" stroke-width="7"/>
+    </svg>
+    <h1 class="a">Feeling unwell</h1>
+    <p class="a" style="font-size:2.4cqw;margin-top:2.4cqh;color:var(--soft)">Illnesses, injuries and health</p>
+    <p class="a g" style="font-size:1.8cqw;margin-top:4cqh">B1 / B2 · IELTS8</p>
+  </div>
+</div></section>
+<style>
+.lc{stroke-dasharray:340;stroke-dashoffset:340}
+.l8{stroke-dasharray:120;stroke-dashoffset:120}
+.on .lc{animation:draw 1.2s ease-out forwards}
+.on .l8{animation:draw .8s ease-out .7s forwards}.on .l8.b{animation-delay:1s}
+.on .logo{animation:spin 1.4s cubic-bezier(.2,.7,.2,1)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spin{from{transform:rotate(-90deg) scale(.7)}}
+</style>
+
+<!-- 2 warm-up -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:26cqw;height:34cqh;right:-2cqw;bottom:0"></div>
+  <div class="ring l" style="width:10cqw;height:10cqw;right:6cqw;top:8cqh"></div>
+  <div class="in">
+    <h2 class="a">Warm-up</h2>
+    <ol class="nl" style="max-width:66cqw">
+      <li class="a">When were you last ill? What was wrong?</li>
+      <li class="a">What do you do when you catch a cold?</li>
+      <li class="a">Have you ever hurt yourself? What happened?</li>
+      <li class="a">Do you see a doctor quickly, or do you wait?</li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 3 illnesses -->
+<section class="slide"><div class="st">
+  <div class="ring" style="width:20cqw;height:20cqw;right:-7cqw;top:-7cqw"></div>
+  <div class="dot" style="width:1.4cqw;height:1.4cqw;right:3cqw;bottom:6cqh"></div>
+  <div class="in">
+    <h2 class="a">Common illnesses</h2>
+    <ol class="nl two v">
+      <li class="a"><div><strong>a cold</strong> <em class="ru">простуда</em><span>sneezing, a blocked nose</span></div></li>
+      <li class="a"><div><strong>the flu</strong> <em class="ru">грипп</em><span>high temperature, aches everywhere</span></div></li>
+      <li class="a"><div><strong>a sore throat</strong> <em class="ru">боль в горле</em><span>it hurts when you swallow</span></div></li>
+      <li class="a"><div><strong>a cough</strong> <em class="ru">кашель</em><span>dry cough or chesty cough</span></div></li>
+      <li class="a"><div><strong>a headache / a migraine</strong> <em class="ru">головная боль / мигрень</em><span>a migraine is a very bad headache</span></div></li>
+      <li class="a"><div><strong>food poisoning</strong> <em class="ru">пищевое отравление</em><span>you get sick after eating bad food</span></div></li>
+      <li class="a"><div><strong>an allergy</strong> <em class="ru">аллергия</em><span>to pollen, nuts, cats, dust</span></div></li>
+      <li class="a"><div><strong>a stomach bug</strong> <em class="ru">кишечная инфекция</em><span>a short infection in the stomach</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 4 symptoms -->
+<section class="slide"><div class="st">
+  <div class="arch" style="width:24cqw;height:26cqh;left:-4cqw;bottom:0"></div>
+  <div class="ring" style="width:12cqw;height:12cqw;right:4cqw;top:5cqh"></div>
+  <div class="in">
+    <h2 class="a">How do you feel?</h2>
+    <ol class="nl two v">
+      <li class="a"><div><strong>I've got a temperature.</strong> <em class="ru">у меня температура</em><span>my body is too hot</span></div></li>
+      <li class="a"><div><strong>I feel dizzy.</strong> <em class="ru">кружится голова</em><span>the room is spinning</span></div></li>
+      <li class="a"><div><strong>I feel sick.</strong> <em class="ru">меня тошнит</em><span>I think I'm going to vomit</span></div></li>
+      <li class="a"><div><strong>I've got a runny nose.</strong> <em class="ru">у меня насморк</em><span>I need tissues all the time</span></div></li>
+      <li class="a"><div><strong>My skin is itchy.</strong> <em class="ru">кожа чешется</em><span>I want to scratch it</span></div></li>
+      <li class="a"><div><strong>I've got a rash.</strong> <em class="ru">у меня сыпь</em><span>red spots on the skin</span></div></li>
+      <li class="a"><div><strong>I'm shivering.</strong> <em class="ru">меня знобит</em><span>shaking because I feel cold</span></div></li>
+      <li class="a"><div><strong>I've lost my voice.</strong> <em class="ru">пропал голос</em><span>I can't speak properly</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 5 injuries -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:30cqw;height:30cqh;right:-6cqw;bottom:0"></div>
+  <div class="ring l" style="width:9cqw;height:9cqw;right:20cqw;bottom:4cqh"></div>
+  <div class="in">
+    <h2 class="a">Small injuries</h2>
+    <ol class="nl two v">
+      <li class="a"><div><strong>a scratch</strong> <em class="ru">царапина</em><span>a thin line on the skin, from a nail or a cat</span></div></li>
+      <li class="a"><div><strong>a cut</strong> <em class="ru">порез</em><span>it bleeds, e.g. from a knife</span></div></li>
+      <li class="a"><div><strong>a graze</strong> <em class="ru">ссадина</em><span>skin scraped off, e.g. your knee</span></div></li>
+      <li class="a"><div><strong>a bruise</strong> <em class="ru">синяк</em><span>a blue or purple mark after a hit</span></div></li>
+      <li class="a"><div><strong>a bump</strong> <em class="ru">шишка</em><span>a swollen place on your head</span></div></li>
+      <li class="a"><div><strong>a burn</strong> <em class="ru">ожог</em><span>from a hot oven, iron or tea</span></div></li>
+      <li class="a"><div><strong>a sprain</strong> <em class="ru">растяжение</em><span>a twisted ankle or wrist</span></div></li>
+      <li class="a"><div><strong>a blister</strong> <em class="ru">мозоль, волдырь</em><span>a small bubble on the skin, from new shoes</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 6 what happened -->
+<section class="slide"><div class="st">
+  <div class="ring" style="width:22cqw;height:22cqw;right:-8cqw;bottom:-8cqw"></div>
+  <div class="dot" style="width:1.6cqw;height:1.6cqw;right:6cqw;top:8cqh"></div>
+  <div class="in">
+    <h2 class="a">What happened?</h2>
+    <ol class="nl two">
+      <li class="a"><div>I <b>scratched</b> my hand <b>on</b> a nail.<em class="ru blk">Я поцарапал(а) руку о гвоздь.</em></div></li>
+      <li class="a"><div>I <b>cut</b> my finger while cooking.<em class="ru blk">Я порезал(а) палец, когда готовил(а).</em></div></li>
+      <li class="a"><div>I <b>burnt</b> my hand <b>on</b> the oven.<em class="ru blk">Я обжёг (обожгла) руку о духовку.</em></div></li>
+      <li class="a"><div>I <b>banged</b> my head <b>on</b> the door.<em class="ru blk">Я ударился(ась) головой о дверь.</em></div></li>
+      <li class="a"><div>I <b>twisted</b> my ankle <b>on</b> the stairs.<em class="ru blk">Я подвернул(а) ногу на лестнице.</em></div></li>
+      <li class="a"><div>I fell off my bike and <b>grazed</b> my knee.<em class="ru blk">Я упал(а) с велосипеда и ободрал(а) колено.</em></div></li>
+      <li class="a"><div>I <b>broke</b> my arm skiing.<em class="ru blk">Я сломал(а) руку, катаясь на лыжах.</em></div></li>
+      <li class="a"><div>The cat <b>scratched</b> me.<em class="ru blk">Кошка меня поцарапала.</em></div></li>
+    </ol>
+    <p class="a sm" style="margin-top:auto">Tip: use <b>on</b> for the thing that hurt you, and <b>my</b> for the body part.</p>
+  </div>
+</div></section>
+
+<!-- 7 hurt ache pain -->
+<section class="slide"><div class="st">
+  <div class="arch" style="width:22cqw;height:24cqh;right:2cqw;bottom:0"></div>
+  <div class="in">
+    <h2 class="a">Hurt, ache, pain, sore, injure</h2>
+    <ol class="nl v" style="max-width:80cqw;gap:2.4cqh">
+      <li class="a"><div><strong>hurt</strong> <em class="ru">(болеть; ушибить)</em> (verb): My leg <b>hurts</b>. / I <b>hurt</b> my back.</div></li>
+      <li class="a"><div><strong>ache</strong> <em class="ru">(ноющая боль)</em>: I've got a <b>headache</b>, <b>toothache</b>, <b>backache</b>.<span>a dull pain that lasts a long time</span></div></li>
+      <li class="a"><div><strong>pain</strong> <em class="ru">(боль)</em> (noun): I've got a sharp <b>pain</b> in my chest. / I'm <b>in pain</b>.</div></li>
+      <li class="a"><div><strong>sore</strong> <em class="ru">(больной, воспалённый)</em> (adjective): My throat is <b>sore</b>. / I've got <b>sore</b> eyes.</div></li>
+      <li class="a"><div><strong>injure</strong> <em class="ru">(травмировать)</em>: Two people were <b>injured</b> in the accident.<span>more serious and formal, common in the news</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 8 collocations -->
+<section class="slide"><div class="st">
+  <div class="ring l" style="width:14cqw;height:14cqw;right:3cqw;top:4cqh"></div>
+  <div class="arch n" style="width:20cqw;height:22cqh;left:-3cqw;bottom:0"></div>
+  <div class="in">
+    <h2 class="a">Collocations</h2>
+    <ol class="nl two v">
+      <li class="a"><div><strong>catch a cold</strong> <em class="ru">простудиться</em><span>I always catch a cold in winter.</span></div></li>
+      <li class="a"><div><strong>run a temperature</strong> <em class="ru">температурить</em><span>The baby is running a temperature.</span></div></li>
+      <li class="a"><div><strong>take painkillers</strong> <em class="ru">пить обезболивающее</em><span>I took two painkillers.</span></div></li>
+      <li class="a"><div><strong>make an appointment</strong> <em class="ru">записаться на приём</em><span>I made an appointment with my GP.</span></div></li>
+      <li class="a"><div><strong>prescribe medicine</strong> <em class="ru">выписать лекарство</em><span>The doctor prescribed antibiotics.</span></div></li>
+      <li class="a"><div><strong>put a plaster on</strong> <em class="ru">наклеить пластырь</em><span>Put a plaster on that cut.</span></div></li>
+      <li class="a"><div><strong>have a check-up</strong> <em class="ru">пройти осмотр</em><span>I have a check-up once a year.</span></div></li>
+      <li class="a"><div><strong>have an operation</strong> <em class="ru">перенести операцию</em><span>He had an operation on his knee.</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 9 phrasal verbs -->
+<section class="slide"><div class="st">
+  <div class="ring" style="width:18cqw;height:18cqw;right:-6cqw;top:30cqh"></div>
+  <div class="dot" style="width:1.4cqw;height:1.4cqw;left:4cqw;bottom:5cqh"></div>
+  <div class="in">
+    <h2 class="a">Phrasal verbs</h2>
+    <ol class="nl two v">
+      <li class="a"><div><strong>come down with</strong> <em class="ru">заболеть чем-то</em><span>start to have an illness</span></div></li>
+      <li class="a"><div><strong>pick up</strong> <em class="ru">подхватить</em><span>catch a bug from someone</span></div></li>
+      <li class="a"><div><strong>get over</strong> <em class="ru">выздороветь, оправиться</em><span>recover from an illness</span></div></li>
+      <li class="a"><div><strong>fight off</strong> <em class="ru">побороть болезнь</em><span>stop an illness from getting worse</span></div></li>
+      <li class="a"><div><strong>pass out</strong> <em class="ru">потерять сознание</em><span>faint, lose consciousness</span></div></li>
+      <li class="a"><div><strong>throw up</strong> <em class="ru">стошнить</em><span>vomit (informal)</span></div></li>
+      <li class="a"><div><strong>swell up</strong> <em class="ru">опухнуть</em><span>become bigger after an injury</span></div></li>
+      <li class="a"><div><strong>wear off</strong> <em class="ru">перестать действовать</em><span>a painkiller stops working</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 10 idioms -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:36cqw;height:36cqh;right:-6cqw;bottom:0"></div>
+  <div class="arch" style="width:22cqw;height:22cqh;right:1cqw;bottom:0"></div>
+  <div class="in">
+    <h2 class="a">Idioms</h2>
+    <ol class="nl v" style="max-width:62cqw;gap:2cqh">
+      <li class="a"><div><strong>feel under the weather</strong> <em class="ru">неважно себя чувствовать</em><span>feel a little ill</span></div></li>
+      <li class="a"><div><strong>be run-down</strong> <em class="ru">быть вымотанным</em><span>tired and weak, easy to get ill</span></div></li>
+      <li class="a"><div><strong>be on the mend</strong> <em class="ru">идти на поправку</em><span>getting better</span></div></li>
+      <li class="a"><div><strong>be back on your feet</strong> <em class="ru">снова встать на ноги</em><span>healthy and active again</span></div></li>
+      <li class="a"><div><strong>(as) fit as a fiddle</strong> <em class="ru">здоров как бык</em><span>very healthy</span></div></li>
+      <li class="a"><div><strong>a clean bill of health</strong> <em class="ru">заключение «полностью здоров»</em><span>a doctor says you are healthy</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 11 dialogue -->
+<section class="slide"><div class="st">
+  <div class="ring l" style="width:12cqw;height:12cqw;right:4cqw;top:4cqh"></div>
+  <div class="in">
+    <h2 class="a">At the pharmacy</h2>
+    <ol class="nl dl" style="max-width:82cqw;gap:1.8cqh">
+      <li class="a"><p><b>Pharmacist:</b> Hi, how can I help?</p></li>
+      <li class="a"><p><b>Customer:</b> I scratched my arm on a fence yesterday. Now it's a bit red and swollen.</p></li>
+      <li class="a"><p><b>Pharmacist:</b> Did it bleed much? Does it hurt?</p></li>
+      <li class="a"><p><b>Customer:</b> Not really. It just stings a little.</p></li>
+      <li class="a"><p><b>Pharmacist:</b> Clean it with antiseptic and put a plaster on. If it gets worse, see a doctor.</p></li>
+    </ol>
+    <p class="a sm" style="margin-top:auto">Role-play it, then change the injury: a burn, a sprain, a blister.</p>
+  </div>
+</div></section>
+
+<!-- 12 task 1 -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:20cqw;height:20cqh;right:-2cqw;bottom:0"></div>
+  <div class="in">
+    <h2 class="a">Task 1: fill the gaps</h2>
+    <p class="a card sm" style="margin-bottom:2.6cqh;color:#fff">came down with · painkillers · sprained · sore · under the weather · bruise · temperature · on the mend</p>
+    <ol class="nl two" style="gap:1.8cqh 4cqw">
+      <li class="a">I ____ the flu and stayed in bed.</li>
+      <li class="a">Take two ____ and rest.</li>
+      <li class="a">She fell and ____ her ankle.</li>
+      <li class="a">My throat is so ____ I can't swallow.</li>
+      <li class="a">You look pale. Feeling ____?</li>
+      <li class="a">He hit the table and got a big ____.</li>
+      <li class="a">You're hot. You're running a ____.</li>
+      <li class="a">Grandma had an operation, but she's ____ now.</li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 13 answers 1 -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:20cqw;height:20cqh;right:-2cqw;bottom:0"></div>
+  <div class="dot" style="width:1.6cqw;height:1.6cqw;right:8cqw;top:8cqh"></div>
+  <div class="in">
+    <h2 class="a">Task 1: answers</h2>
+    <ol class="nl two" style="gap:1.8cqh 4cqw">
+      <li class="a">I <span class="ans">came down with</span> the flu and stayed in bed.</li>
+      <li class="a">Take two <span class="ans">painkillers</span> and rest.</li>
+      <li class="a">She fell and <span class="ans">sprained</span> her ankle.</li>
+      <li class="a">My throat is so <span class="ans">sore</span> I can't swallow.</li>
+      <li class="a">You look pale. Feeling <span class="ans">under the weather</span>?</li>
+      <li class="a">He hit the table and got a big <span class="ans">bruise</span>.</li>
+      <li class="a">You're hot. You're running a <span class="ans">temperature</span>.</li>
+      <li class="a">Grandma had an operation, but she's <span class="ans">on the mend</span> now.</li>
+    </ol>
+    <p class="a sm" style="margin-top:auto">Remember: <b>sore</b> is an adjective, <b>bruise</b> is a noun, <b>sprain</b> is a verb here.</p>
+  </div>
+</div></section>
+
+<!-- 14 task 2 -->
+<section class="slide"><div class="st">
+  <div class="ring" style="width:16cqw;height:16cqw;right:-5cqw;top:-4cqw"></div>
+  <div class="in">
+    <h2 class="a">Task 2: choose the right word</h2>
+    <ol class="nl" style="max-width:76cqw;gap:2.2cqh">
+      <li class="a">My stomach (hurts / pains) after lunch.</li>
+      <li class="a">I've got terrible tooth(ache / pain).</li>
+      <li class="a">Three people were seriously (injured / ached) in the crash.</li>
+      <li class="a">I felt a sharp (ache / pain) in my side.</li>
+      <li class="a">My eyes are (sore / hurt) from the screen.</li>
+      <li class="a">Ouch! Stop it, you're (hurting / aching) me!</li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 15 answers 2 -->
+<section class="slide"><div class="st">
+  <div class="ring" style="width:16cqw;height:16cqw;right:-5cqw;top:-4cqw"></div>
+  <div class="dot" style="width:1.4cqw;height:1.4cqw;right:6cqw;bottom:8cqh"></div>
+  <div class="in">
+    <h2 class="a">Task 2: answers</h2>
+    <ol class="nl v" style="max-width:80cqw;gap:1.9cqh">
+      <li class="a"><div>My stomach <span class="ans">hurts</span>.<span>"pain" is a noun, not a verb</span></div></li>
+      <li class="a"><div>I've got terrible <span class="ans">toothache</span>.<span>ache joins the body part: headache, backache</span></div></li>
+      <li class="a"><div>Three people were seriously <span class="ans">injured</span>.<span>accidents and news use "injured"</span></div></li>
+      <li class="a"><div>A sharp <span class="ans">pain</span> in my side.<span>sharp pain = sudden and strong</span></div></li>
+      <li class="a"><div>My eyes are <span class="ans">sore</span>.<span>after "are" we need an adjective</span></div></li>
+      <li class="a"><div>You're <span class="ans">hurting</span> me!<span>hurt someone = cause pain</span></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 16 part 1 -->
+<section class="slide"><div class="st">
+  <div class="arch" style="width:28cqw;height:30cqh;right:-3cqw;bottom:0"></div>
+  <div class="ring" style="width:10cqw;height:10cqw;right:22cqw;top:6cqh"></div>
+  <div class="in">
+    <h2 class="a">IELTS Speaking Part 1</h2>
+    <ol class="nl" style="max-width:64cqw">
+      <li class="a">How often do you get ill?</li>
+      <li class="a">What do you usually do when you catch a cold?</li>
+      <li class="a">Do you prefer to see a doctor or treat yourself at home?</li>
+      <li class="a">Did you often get ill as a child?</li>
+      <li class="a">What do people in your country do to stay healthy?</li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 17 part 2 -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:34cqw;height:40cqh;right:-4cqw;bottom:0"></div>
+  <div class="dot" style="width:1.8cqw;height:1.8cqw;right:14cqw;top:12cqh"></div>
+  <div class="in">
+    <h2 class="a">IELTS Speaking Part 2</h2>
+    <div class="a card" style="max-width:58cqw">
+      <p style="font-weight:700;font-size:2.2cqw;margin-bottom:2cqh">Describe a time when you were ill or injured.</p>
+      <p class="sm" style="margin-bottom:1cqh">You should say:</p>
+      <ol class="nl" style="gap:1.4cqh">
+        <li>what happened</li>
+        <li>when and where it was</li>
+        <li>how you felt</li>
+        <li>and explain how you recovered.</li>
+      </ol>
+    </div>
+    <p class="a sm" style="margin-top:auto">1 minute to prepare · 2 minutes to speak</p>
+  </div>
+</div></section>
+
+<!-- 18 part 3 -->
+<section class="slide"><div class="st">
+  <div class="ring l" style="width:20cqw;height:20cqw;right:-6cqw;bottom:-6cqw"></div>
+  <div class="ring" style="width:8cqw;height:8cqw;right:10cqw;top:6cqh"></div>
+  <div class="in">
+    <h2 class="a">IELTS Speaking Part 3</h2>
+    <ol class="nl" style="max-width:72cqw">
+      <li class="a">Why do some people avoid going to the doctor?</li>
+      <li class="a">Should medical care be free for everyone?</li>
+      <li class="a">How has technology changed healthcare?</li>
+      <li class="a">Do children get ill more often now than in the past?</li>
+      <li class="a">Who is more responsible for health: people or the government?</li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 19 band swaps -->
+<section class="slide"><div class="st">
+  <div class="arch" style="width:20cqw;height:22cqh;left:-3cqw;bottom:0"></div>
+  <div class="in">
+    <h2 class="a">Band 7+ swaps</h2>
+    <ol class="nl two v" style="gap:2.4cqh 4cqw">
+      <li class="a"><div><span style="margin:0 0 .4cqh">I was ill</span><strong>I came down with a nasty virus</strong></div></li>
+      <li class="a"><div><span style="margin:0 0 .4cqh">I got better</span><strong>I made a full recovery</strong></div></li>
+      <li class="a"><div><span style="margin:0 0 .4cqh">very ill</span><strong>seriously unwell</strong></div></li>
+      <li class="a"><div><span style="margin:0 0 .4cqh">a small injury</span><strong>a minor injury / just a scratch</strong></div></li>
+      <li class="a"><div><span style="margin:0 0 .4cqh">it hurt a lot</span><strong>it was incredibly painful</strong></div></li>
+      <li class="a"><div><span style="margin:0 0 .4cqh">I felt a bit ill</span><strong>I was feeling under the weather</strong></div></li>
+    </ol>
+  </div>
+</div></section>
+
+<!-- 20 final animated list -->
+<section class="slide"><div class="st">
+  <div class="arch n" style="width:40cqw;height:46cqh;right:-5cqw;bottom:0"></div>
+  <div class="arch" style="width:26cqw;height:30cqh;right:2cqw;bottom:0"></div>
+  <div class="ring l" style="width:12cqw;height:12cqw;right:28cqw;top:-3cqw"></div>
+  <div class="in">
+    <h2 class="a">Today we learned</h2>
+    <ol class="nl fin" style="max-width:56cqw;gap:2.4cqh">
+      <li>8 illnesses and their symptoms</li>
+      <li>8 everyday injuries, from a scratch to a sprain</li>
+      <li>hurt, ache, pain, sore and injure</li>
+      <li>Collocations, phrasal verbs and idioms</li>
+      <li><span><b>Homework:</b> record a 2-minute Part 2 answer</span></li>
+    </ol>
+  </div>
+</div></section>
+<style>
+.fin li{opacity:0;transform:translateX(-6cqw)}
+.on .fin li{animation:slide .8s cubic-bezier(.2,.7,.2,1) forwards}
+.on .fin li:nth-child(1){animation-delay:.4s}.on .fin li:nth-child(2){animation-delay:.75s}
+.on .fin li:nth-child(3){animation-delay:1.1s}.on .fin li:nth-child(4){animation-delay:1.45s}
+.on .fin li:nth-child(5){animation-delay:1.8s}
+@keyframes slide{to{opacity:1;transform:none}}
+.on .fin li::before{animation:pop .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:inherit}
+</style>
+
+</main>
+
+<style>
+.nav{position:fixed;z-index:9;bottom:12px;right:12px;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--soft)}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(180,166,236,.4);background:rgba(26,31,92,.7);color:#fff;font:600 18px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+.nav button:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+</style>
+<div class="nav"><span id="cnt">1 / 20</span><button id="pv" aria-label="Previous slide">‹</button><button id="nx" aria-label="Next slide">›</button></div>
+
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const cnt = document.getElementById('cnt');
+  slides.forEach(s => s.querySelectorAll('.a').forEach((el, i) => el.style.setProperty('--i', i)));
+  let cur = 0;
+  const go = i => { i = Math.max(0, Math.min(slides.length - 1, i)); slides[i].scrollIntoView({behavior: 'smooth', inline: 'start', block: 'nearest'}); };
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => {
+      if (e.isIntersecting) {
+        cur = slides.indexOf(e.target);
+        slides.forEach(s => { if (s !== e.target) s.classList.remove('on'); });
+        e.target.classList.add('on');
+        cnt.textContent = (cur + 1) + ' / ' + slides.length;
+      }
+    });
+  }, {root: deck, threshold: 0.6});
+  slides.forEach(s => io.observe(s));
+  document.getElementById('pv').onclick = () => go(cur - 1);
+  document.getElementById('nx').onclick = () => go(cur + 1);
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  });
+}
+</script>
+</body>
+</html>

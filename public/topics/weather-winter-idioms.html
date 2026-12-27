@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather and Winter Idioms</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively classroom deck, short and clear
+   IDEA: a winter window, snow falling across every slide
+   PICTURE: animated SVG weather icons, snowflake emblem, falling snow
+   COLOUR and TYPE: indigo ground, white Plus Jakarta Sans, ochre accents, navy and lavender arches
+   LAYOUT: 16:9 stage scaled to fit, one idea per slide */
+:root{--bg:#2E2A78;--deep:#221F5E;--navy:#1E2A5E;--lav:#B9B2E8;--ochre:#C8963E;--ochre2:#E2B866;--ink:#fff;--soft:rgba(255,255,255,.78);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#15133d;overflow:hidden}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink)}
+#wrap{position:fixed;inset:0;display:grid;place-items:center}
+#stage{width:1280px;height:720px;position:relative;transform-origin:center;background:var(--bg);overflow:hidden;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.slide{position:absolute;inset:0;padding:70px 90px;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transition:opacity .5s;z-index:2}
+.slide.on{opacity:1;visibility:visible}
+.slide.on .in{animation:up .7s cubic-bezier(.2,.8,.2,1) both}
+.slide.on .in:nth-child(2){animation-delay:.12s}.slide.on .in:nth-child(3){animation-delay:.24s}.slide.on .in:nth-child(4){animation-delay:.36s}
+@keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.slide.on .pop{animation:pop .6s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+h1{font-size:76px;line-height:1.02;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:50px;line-height:1.05;margin:0 0 30px;font-weight:800;letter-spacing:-.01em}
+h1 em,h2 em{font-style:normal;color:var(--ochre2)}
+p.sub{font-size:26px;color:var(--soft);margin:22px 0 0;max-width:720px}
+ol.list{list-style:none;margin:0;padding:0;counter-reset:n;display:grid;gap:14px 40px}
+ol.list.two{grid-template-columns:1fr 1fr}
+ol.list li{counter-increment:n;display:flex;gap:16px;align-items:flex-start;font-size:23px;line-height:1.3}
+ol.list li::before{content:counter(n);flex:none;width:38px;height:38px;border-radius:50%;background:var(--ochre);color:var(--deep);font-weight:800;font-size:18px;display:grid;place-items:center;margin-top:-3px}
+.slide.on ol.list li{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+li b{color:#fff;font-weight:700}li span{color:var(--soft)}
+.icons{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(185,178,232,.25);border-radius:22px;padding:18px 16px 16px;text-align:center}
+.card svg{width:110px;height:90px;display:block;margin:0 auto 6px}
+.card b{display:block;font-size:22px}.card span{font-size:16px;color:var(--soft)}
+.scale{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:230px 1fr 90px;align-items:center;gap:18px;font-size:22px}
+.bar{height:20px;border-radius:12px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:12px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.slide.on .bar i{width:var(--w)}
+.row small{font-size:17px;color:var(--soft);text-align:right}
+.idioms{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px}
+.id{background:rgba(255,255,255,.07);border-left:4px solid var(--ochre);border-radius:14px;padding:12px 18px}
+.id b{display:block;font-size:22px;color:var(--ochre2)}.id span{font-size:17px;color:var(--soft)}
+.slide.on .id{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.ex{display:grid;gap:16px}
+.q{background:rgba(255,255,255,.07);border-radius:16px;padding:16px 22px;font-size:21px;line-height:1.4}
+.q small{display:block;color:var(--lav);font-size:16px;margin-bottom:4px}
+.q mark{background:none;color:var(--ochre2);font-weight:700}
+.slide.on .q{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.quiz .q{cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center}
+.quiz .ans{flex:none;min-width:200px;text-align:center;border:2px dashed var(--lav);border-radius:12px;padding:6px 12px;color:var(--lav);font-weight:700;font-size:18px}
+.quiz .q.show .ans{border:2px solid var(--ochre);background:var(--ochre);color:var(--deep)}
+.cue{display:grid;grid-template-columns:1.1fr 1fr;gap:28px}
+.box{background:rgba(255,255,255,.07);border-radius:20px;padding:22px 26px;font-size:20px;line-height:1.45}
+.box h3{margin:0 0 10px;font-size:24px;color:var(--ochre2)}
+.box ul{margin:6px 0 0;padding-left:22px}
+.emblem{position:absolute;right:110px;top:50%;width:330px;height:330px;transform:translateY(-50%);z-index:1}
+.emblem .spin{transform-origin:150px 150px;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big{font-size:150px;line-height:.9;font-weight:800;letter-spacing:-.03em}
+nav{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;z-index:20;font:600 15px "Plus Jakarta Sans",sans-serif;color:#fff}
+nav button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(34,31,94,.85);color:#fff;font-size:20px;cursor:pointer}
+nav button:focus-visible{outline:2px solid var(--ochre2);outline-offset:2px}
+#prog{position:absolute;left:0;bottom:0;height:5px;background:var(--ochre);transition:width .4s;z-index:6}
+/* weather icon motions */
+.sun{transform-origin:55px 45px;animation:spin 12s linear infinite}
+.cloud{animation:drift 5s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(8px)}}
+.drop{animation:fall 1s linear infinite}
+@keyframes fall{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(22px);opacity:0}}
+.flake{animation:flk 2.4s linear infinite}
+@keyframes flk{from{transform:translateY(-6px);opacity:0}25%{opacity:1}to{transform:translateY(26px);opacity:0}}
+.bolt{animation:flash 2.2s infinite}
+@keyframes flash{0%,70%,100%{opacity:0}72%,78%{opacity:1}75%{opacity:.2}}
+.wind{stroke-dasharray:60;animation:gust 2s ease-in-out infinite}
+@keyframes gust{from{stroke-dashoffset:60}to{stroke-dashoffset:-60}}
+.fog{animation:drift 3s ease-in-out infinite alternate}
+.heat{animation:wave 1.6s ease-in-out infinite alternate}
+@keyframes wave{to{transform:translateY(-4px)}}
+.tr{display:block;font-style:normal;font-size:16px;line-height:1.3;color:var(--lav);margin-top:3px;font-weight:500}
+.tr b{display:inline!important;color:var(--ochre2)!important;font-size:12px!important;font-weight:800;margin:0 6px 0 0;letter-spacing:.04em}
+.tr b+*{}.tr b:nth-of-type(2){margin-left:12px}
+ol.list.tight{gap:10px 36px}ol.list.tight li{font-size:21px}
+.slide.tr2 h2{margin-bottom:20px;font-size:44px}
+.slide.tr2 .idioms{gap:11px 22px}.slide.tr2 .id{padding:8px 16px}.slide.tr2 .id b{font-size:20px}.slide.tr2 .id>span{font-size:15px}
+.card .tr{font-size:14px;margin-top:4px}.icons{gap:16px}
+.row{grid-template-columns:330px 1fr 90px}.row .tr{font-size:15px;margin-top:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.slide.on .bar i{width:var(--w)}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<svg class="deco" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-hidden="true">
+  <circle cx="1210" cy="-40" r="230" fill="none" stroke="#1E2A5E" stroke-width="60"/>
+  <circle cx="1210" cy="-40" r="320" fill="none" stroke="#B9B2E8" stroke-opacity=".18" stroke-width="2"/>
+  <path d="M-60 720 A260 260 0 0 1 460 720" fill="none" stroke="#1E2A5E" stroke-width="54"/>
+  <path d="M10 720 A190 190 0 0 1 390 720" fill="none" stroke="#B9B2E8" stroke-opacity=".25" stroke-width="2"/>
+</svg>
+<canvas id="snow"></canvas>
+
+<!-- 1 cover -->
+<section class="slide">
+  <h1 class="in">Weather and<br><em>Winter Idioms</em></h1>
+  <p class="sub in">Talk about the weather like a native speaker, from a light drizzle to a real blizzard.</p>
+  <p class="sub in" style="font-size:20px;color:var(--lav);margin-top:14px">Погода и зимние идиомы · Ауа райы және қысқы идиомалар</p>
+  <svg class="emblem pop" viewBox="0 0 300 300" aria-hidden="true">
+    <circle cx="150" cy="150" r="138" fill="#1E2A5E"/>
+    <circle cx="150" cy="150" r="138" fill="none" stroke="#B9B2E8" stroke-opacity=".5" stroke-width="2"/>
+    <g class="spin" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none">
+      <g id="arm"><line x1="150" y1="150" x2="150" y2="48"/><polyline points="128,74 150,96 172,74"/><polyline points="134,56 150,70 166,56"/></g>
+      <use href="#arm" transform="rotate(60 150 150)"/><use href="#arm" transform="rotate(120 150 150)"/>
+      <use href="#arm" transform="rotate(180 150 150)"/><use href="#arm" transform="rotate(240 150 150)"/><use href="#arm" transform="rotate(300 150 150)"/>
+      <circle cx="150" cy="150" r="14" stroke="#C8963E"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 2 weather types -->
+<section class="slide">
+  <h2 class="in">What's the <em>weather</em> like?</h2>
+  <div class="icons in">
+    <div class="card pop"><svg viewBox="0 0 110 90"><g class="sun" stroke="#E2B866" stroke-width="5" stroke-linecap="round"><line x1="55" y1="6" x2="55" y2="16"/><line x1="55" y1="74" x2="55" y2="84"/><line x1="16" y1="45" x2="26" y2="45"/><line x1="84" y1="45" x2="94" y2="45"/><line x1="27" y1="17" x2="34" y2="24"/><line x1="76" y1="66" x2="83" y2="73"/><line x1="83" y1="17" x2="76" y2="24"/><line x1="34" y1="66" x2="27" y2="73"/></g><circle cx="55" cy="45" r="20" fill="#E2B866"/></svg><b>sunny</b><span>bright sunshine, clear sky</span><em class="tr"><b>RU</b>солнечно<b>KZ</b>күн ашық</em></div>
+    <div class="card pop"><svg viewBox="0 0 110 90"><g class="cloud"><ellipse cx="45" cy="52" rx="28" ry="18" fill="#B9B2E8"/><ellipse cx="68" cy="46" rx="26" ry="22" fill="#fff"/><rect x="22" y="50" width="72" height="20" rx="10" fill="#fff"/></g></svg><b>overcast</b><span>grey, cloudy sky</span><em class="tr"><b>RU</b>пасмурно<b>KZ</b>бұлыңғыр, түнерген</em></div>
+    <div class="card pop"><svg viewBox="0 0 110 90"><ellipse cx="45" cy="34" rx="26" ry="16" fill="#B9B2E8"/><ellipse cx="66" cy="30" rx="24" ry="20" fill="#fff"/><rect x="24" y="32" width="68" height="18" rx="9" fill="#fff"/><g stroke="#8FB6FF" stroke-width="4" stroke-linecap="round"><line class="drop" x1="38" y1="58" x2="35" y2="66"/><line class="drop" style="animation-delay:.3s" x1="56" y1="58" x2="53" y2="66"/><line class="drop" style="animation-delay:.6s" x1="74" y1="58" x2="71" y2="66"/></g></svg><b>rainy</b><span>drizzle, showers, downpour</span><em class="tr"><b>RU</b>дождливо<b>KZ</b>жаңбырлы</em></div>
+    <div class="card pop"><svg viewBox="0 0 110 90"><ellipse cx="45" cy="30" rx="26" ry="16" fill="#7D77B8"/><ellipse cx="66" cy="26" rx="24" ry="20" fill="#9C96D6"/><rect x="24" y="28" width="68" height="18" rx="9" fill="#9C96D6"/><polygon class="bolt" points="58,46 44,68 56,68 50,86 70,60 58,60 64,46" fill="#E2B866"/></svg><b>stormy</b><span>thunder and lightning</span><em class="tr"><b>RU</b>гроза<b>KZ</b>найзағай, дауыл</em></div>
+    <div class="card pop"><svg viewBox="0 0 110 90"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"><path class="wind" d="M10 34 H70 a12 12 0 1 0 -12 -12"/><path class="wind" style="animation-delay:.4s" d="M10 52 H86 a10 10 0 1 1 -10 10"/><path class="wind" style="animation-delay:.8s" d="M18 70 H54"/></g></svg><b>windy</b><span>a breeze, a strong wind, a gale</span><em class="tr"><b>RU</b>ветрено<b>KZ</b>желді</em></div>
+    <div class="card pop"><svg viewBox="0 0 110 90"><g stroke="#B9B2E8" stroke-width="6" stroke-linecap="round"><line class="fog" x1="14" y1="30" x2="80" y2="30"/><line class="fog" style="animation-delay:.5s" x1="28" y1="46" x2="96" y2="46"/><line class="fog" style="animation-delay:1s" x1="14" y1="62" x2="74" y2="62"/></g></svg><b>foggy</b><span>thick fog, mist, haze</span><em class="tr"><b>RU</b>туманно<b>KZ</b>тұманды</em></div>
+    <div class="card pop"><svg viewBox="0 0 110 90"><ellipse cx="45" cy="30" rx="26" ry="16" fill="#B9B2E8"/><ellipse cx="66" cy="26" rx="24" ry="20" fill="#fff"/><rect x="24" y="28" width="68" height="18" rx="9" fill="#fff"/><g fill="#fff"><circle class="flake" cx="38" cy="56" r="4"/><circle class="flake" style="animation-delay:.8s" cx="56" cy="56" r="4"/><circle class="flake" style="animation-delay:1.6s" cx="74" cy="56" r="4"/></g></svg><b>snowy</b><span>light snow, heavy snowfall</span><em class="tr"><b>RU</b>снежно<b>KZ</b>қарлы</em></div>
+    <div class="card pop"><svg viewBox="0 0 110 90"><circle cx="55" cy="40" r="18" fill="#E2B866"/><g fill="none" stroke="#E2B866" stroke-width="4" stroke-linecap="round"><path class="heat" d="M26 70 q7 -6 14 0 t14 0 t14 0 t14 0"/><path class="heat" style="animation-delay:.4s" d="M26 82 q7 -6 14 0 t14 0 t14 0 t14 0"/></g></svg><b>scorching</b><span>a heatwave, humid, muggy</span><em class="tr"><b>RU</b>палящая жара<b>KZ</b>аптап ыстық</em></div>
+  </div>
+</section>
+
+<!-- 3 collocations -->
+<section class="slide">
+  <h2 class="in">Strong <em>collocations</em></h2>
+  <ol class="list two tight">
+    <li><span><b>heavy</b> rain / <b>heavy</b> snow<em class="tr"><b>RU</b>сильный дождь / снегопад<b>KZ</b>қатты жаңбыр / қалың қар</em></span></li>
+    <li><span><b>strong</b> wind (not "big wind")<em class="tr"><b>RU</b>сильный ветер<b>KZ</b>қатты жел</em></span></li>
+    <li><span><b>thick</b> fog / <b>dense</b> fog<em class="tr"><b>RU</b>густой туман<b>KZ</b>қалың тұман</em></span></li>
+    <li><span><b>light</b> drizzle / <b>light</b> snow<em class="tr"><b>RU</b>моросящий дождь / небольшой снег<b>KZ</b>сіркіреген жаңбыр / аздаған қар</em></span></li>
+    <li><span>the rain <b>pours down</b>, the sun <b>comes out</b><em class="tr"><b>RU</b>льёт дождь, выходит солнце<b>KZ</b>нөсер құяды, күн шығады</em></span></li>
+    <li><span>a <b>mild</b> winter / a <b>harsh</b> winter<em class="tr"><b>RU</b>мягкая / суровая зима<b>KZ</b>жұмсақ / қатал қыс</em></span></li>
+    <li><span>the temperature <b>drops</b> / <b>rises</b><em class="tr"><b>RU</b>температура падает / растёт<b>KZ</b>температура төмендейді / көтеріледі</em></span></li>
+    <li><span>the weather <b>clears up</b> in the afternoon<em class="tr"><b>RU</b>погода проясняется<b>KZ</b>ауа райы ашылады</em></span></li>
+  </ol>
+</section>
+
+<!-- 4 temperature scale -->
+<section class="slide">
+  <h2 class="in">From <em>boiling</em> to <em>freezing</em></h2>
+  <div class="scale in">
+    <div class="row"><div><b>boiling / scorching</b><em class="tr"><b>RU</b>зной<b>KZ</b>аптап ыстық</em></div><div class="bar"><i style="--w:100%;background:#E2B866"></i></div><small>35°C+</small></div>
+    <div class="row"><div><b>hot</b><em class="tr"><b>RU</b>жарко<b>KZ</b>ыстық</em></div><div class="bar"><i style="--w:86%;background:#D9A955"></i></div><small>28°C</small></div>
+    <div class="row"><div><b>warm</b><em class="tr"><b>RU</b>тепло<b>KZ</b>жылы</em></div><div class="bar"><i style="--w:72%;background:#C8963E"></i></div><small>22°C</small></div>
+    <div class="row"><div><b>mild</b><em class="tr"><b>RU</b>умеренно<b>KZ</b>қоңыржай</em></div><div class="bar"><i style="--w:58%;background:#B9A6C8"></i></div><small>15°C</small></div>
+    <div class="row"><div><b>cool / chilly</b><em class="tr"><b>RU</b>прохладно<b>KZ</b>салқын</em></div><div class="bar"><i style="--w:44%;background:#B9B2E8"></i></div><small>8°C</small></div>
+    <div class="row"><div><b>cold</b><em class="tr"><b>RU</b>холодно<b>KZ</b>суық</em></div><div class="bar"><i style="--w:30%;background:#A5B8F0"></i></div><small>0°C</small></div>
+    <div class="row"><div><b>freezing</b><em class="tr"><b>RU</b>мороз<b>KZ</b>аяз</em></div><div class="bar"><i style="--w:18%;background:#C6D8FF"></i></div><small>−10°C</small></div>
+    <div class="row"><div><b>bitterly cold</b><em class="tr"><b>RU</b>лютый мороз<b>KZ</b>қақаған аяз</em></div><div class="bar"><i style="--w:8%;background:#fff"></i></div><small>−25°C</small></div>
+  </div>
+</section>
+
+<!-- 5 winter title -->
+<section class="slide" data-snow="heavy">
+  <div class="big in">Winter</div>
+  <p class="sub in">Almaty winters give us plenty to talk about. Let's build the vocabulary to describe them.</p>
+</section>
+
+<!-- 6 winter vocab -->
+<section class="slide" data-snow="heavy">
+  <h2 class="in">Winter <em>vocabulary</em></h2>
+  <ol class="list two tight">
+    <li><span><b>a blizzard</b>: a heavy snowstorm with strong wind<em class="tr"><b>RU</b>метель, буран<b>KZ</b>боран</em></span></li>
+    <li><span><b>sleet</b>: a mix of rain and snow<em class="tr"><b>RU</b>мокрый снег<b>KZ</b>жаңбыр аралас қар</em></span></li>
+    <li><span><b>frost</b>: thin white ice on cold surfaces<em class="tr"><b>RU</b>иней, изморозь<b>KZ</b>қырау</em></span></li>
+    <li><span><b>black ice</b>: invisible ice on the road<em class="tr"><b>RU</b>гололёд<b>KZ</b>көктайғақ</em></span></li>
+    <li><span><b>a snowdrift</b>: a deep pile of snow made by wind<em class="tr"><b>RU</b>сугроб<b>KZ</b>күртік, қар үйіндісі</em></span></li>
+    <li><span><b>slush</b>: dirty, melting snow on the street<em class="tr"><b>RU</b>слякоть<b>KZ</b>қар батпақ, лайсаң</em></span></li>
+    <li><span><b>an icicle</b>: ice hanging from a roof<em class="tr"><b>RU</b>сосулька<b>KZ</b>сүңгі</em></span></li>
+    <li><span><b>sub-zero</b> temperatures: below 0°C<em class="tr"><b>RU</b>минусовая температура<b>KZ</b>нөлден төмен температура</em></span></li>
+  </ol>
+</section>
+
+<!-- 7 describing a winter day -->
+<section class="slide" data-snow="heavy">
+  <h2 class="in">Describe a <em>winter day</em></h2>
+  <ol class="list two tight">
+    <li><span>a <b>crisp</b> winter morning<em class="tr"><b>RU</b>свежее морозное утро<b>KZ</b>аязды сергек таң</em></span></li>
+    <li><span>a <b>biting</b> / <b>bitter</b> wind<em class="tr"><b>RU</b>пронизывающий ветер<b>KZ</b>өңменнен өтетін өткір жел</em></span></li>
+    <li><span>the streets were <b>covered in snow</b><em class="tr"><b>RU</b>улицы были покрыты снегом<b>KZ</b>көшелерді қар басты</em></span></li>
+    <li><span>the roads were <b>icy</b> and slippery<em class="tr"><b>RU</b>дороги обледенели, скользко<b>KZ</b>жолдар мұз, тайғақ</em></span></li>
+    <li><span>to <b>wrap up warm</b> / to <b>bundle up</b><em class="tr"><b>RU</b>тепло одеться<b>KZ</b>жылы киіну</em></span></li>
+    <li><span>to be <b>snowed in</b>: unable to leave home<em class="tr"><b>RU</b>быть отрезанным снегом<b>KZ</b>қар басып, үйден шыға алмау</em></span></li>
+    <li><span>my hands were <b>numb</b> with cold<em class="tr"><b>RU</b>руки онемели от холода<b>KZ</b>қолым суықтан ұйып қалды</em></span></li>
+    <li><span>I was <b>chilled to the bone</b><em class="tr"><b>RU</b>продрог до костей<b>KZ</b>сүйегіме дейін тоңдым</em></span></li>
+  </ol>
+</section>
+
+<!-- 8 weather idioms -->
+<section class="slide tr2">
+  <h2 class="in">Weather <em>idioms</em></h2>
+  <div class="idioms">
+    <div class="id"><b>under the weather</b><span>feeling slightly ill</span><em class="tr"><b>RU</b>неважно себя чувствовать<b>KZ</b>сәл ауырып тұру</em></div>
+    <div class="id"><b>as right as rain</b><span>completely healthy again</span><em class="tr"><b>RU</b>снова здоров, как огурчик<b>KZ</b>сап-сау</em></div>
+    <div class="id"><b>every cloud has a silver lining</b><span>something good comes from a bad situation</span><em class="tr"><b>RU</b>нет худа без добра<b>KZ</b>әр нәрсенің жақсы жағы бар</em></div>
+    <div class="id"><b>come rain or shine</b><span>whatever happens</span><em class="tr"><b>RU</b>в любую погоду, при любых условиях<b>KZ</b>қандай жағдай болса да</em></div>
+    <div class="id"><b>a storm in a teacup</b><span>a big fuss about something small</span><em class="tr"><b>RU</b>буря в стакане воды<b>KZ</b>болмашы нәрседен шу шығару</em></div>
+    <div class="id"><b>save for a rainy day</b><span>keep money for future problems</span><em class="tr"><b>RU</b>откладывать на чёрный день<b>KZ</b>қара күнге сақтау</em></div>
+    <div class="id"><b>it never rains but it pours</b><span>bad things happen all at once</span><em class="tr"><b>RU</b>беда не приходит одна<b>KZ</b>бәле жалғыз келмейді</em></div>
+    <div class="id"><b>a fair-weather friend</b><span>a friend only in good times</span><em class="tr"><b>RU</b>друг до первой беды<b>KZ</b>жақсы күндегі дос</em></div>
+  </div>
+</section>
+
+<!-- 9 winter idioms -->
+<section class="slide tr2" data-snow="heavy">
+  <h2 class="in">Winter <em>idioms</em></h2>
+  <div class="idioms">
+    <div class="id"><b>break the ice</b><span>start a conversation with new people</span><em class="tr"><b>RU</b>растопить лёд, разрядить обстановку<b>KZ</b>ыңғайсыздықты бұзу, әңгіме бастау</em></div>
+    <div class="id"><b>the tip of the iceberg</b><span>a small part of a bigger problem</span><em class="tr"><b>RU</b>верхушка айсберга<b>KZ</b>айсбергтің ұшы ғана</em></div>
+    <div class="id"><b>on thin ice</b><span>in a risky situation</span><em class="tr"><b>RU</b>ходить по тонкому льду<b>KZ</b>қауіпті жағдайда болу</em></div>
+    <div class="id"><b>snowed under</b><span>having too much work</span><em class="tr"><b>RU</b>завален работой<b>KZ</b>жұмысқа көміліп қалу</em></div>
+    <div class="id"><b>get cold feet</b><span>become nervous and want to cancel</span><em class="tr"><b>RU</b>струсить в последний момент<b>KZ</b>соңғы сәтте қорқып кету</em></div>
+    <div class="id"><b>leave someone out in the cold</b><span>exclude someone</span><em class="tr"><b>RU</b>оставить за бортом<b>KZ</b>біреуді шет қалдыру</em></div>
+    <div class="id"><b>put something on ice</b><span>postpone a plan</span><em class="tr"><b>RU</b>отложить на потом<b>KZ</b>кейінге қалдыру</em></div>
+    <div class="id"><b>in the dead of winter</b><span>in the coldest part of winter</span><em class="tr"><b>RU</b>в разгар зимы, в самую стужу<b>KZ</b>қыстың қақаған кезінде</em></div>
+  </div>
+</section>
+
+<!-- 10 idioms in context -->
+<section class="slide" data-snow="heavy">
+  <h2 class="in">Idioms in <em>IELTS answers</em></h2>
+  <div class="ex">
+    <div class="q"><small>Part 1: Do you like winter?</small>Honestly, not really. <mark>In the dead of winter</mark> the temperature in Almaty can drop to −20°C, so I usually just stay in and wrap up warm.</div>
+    <div class="q"><small>Part 1: How do you feel when you start a new course?</small>I'm a bit shy at first, so I always try to <mark>break the ice</mark> by asking other students about their goals.</div>
+    <div class="q"><small>Part 2: Describe a time you were very busy</small>Last December I was completely <mark>snowed under</mark> with exams, so I had to <mark>put my holiday plans on ice</mark>.</div>
+    <div class="q"><small>Part 3: Is air pollution a serious problem in cities?</small>Smog in winter is only <mark>the tip of the iceberg</mark>; the real issue is how much people depend on coal and cars.</div>
+  </div>
+</section>
+
+<!-- 11 tips -->
+<section class="slide">
+  <h2 class="in">How to use idioms <em>in IELTS</em></h2>
+  <ol class="list">
+    <li><span><b>Speaking only.</b> Idioms fit Speaking; avoid them in Writing Task 2, which needs an academic style.</span></li>
+    <li><span><b>One or two per answer.</b> Too many idioms sound memorised and can lower your score.</span></li>
+    <li><span><b>Exact form.</b> "Break the ice", never "break an ice" or "broke the ice cube".</span></li>
+    <li><span><b>Right situation.</b> "Under the weather" means slightly ill, not sad.</span></li>
+    <li><span><b>Topic vocabulary first.</b> Precise words like "sleet" and "black ice" help Lexical Resource as much as idioms.</span></li>
+  </ol>
+</section>
+
+<!-- 12 quiz -->
+<section class="slide quiz" data-snow="heavy">
+  <h2 class="in">Fill the <em>gap</em></h2>
+  <div class="ex">
+    <div class="q" tabindex="0">I can't come to class today, I'm feeling a bit ________.<span class="ans" data-a="under the weather">tap to reveal</span></div>
+    <div class="q" tabindex="0">He got ________ the night before his wedding and almost cancelled it.<span class="ans" data-a="cold feet">tap to reveal</span></div>
+    <div class="q" tabindex="0">Be careful driving this morning, there's ________ on the road.<span class="ans" data-a="black ice">tap to reveal</span></div>
+    <div class="q" tabindex="0">I'm totally ________ with work this week, I don't even have time for lunch.<span class="ans" data-a="snowed under">tap to reveal</span></div>
+    <div class="q" tabindex="0">Our teacher played a game at the start to ________.<span class="ans" data-a="break the ice">tap to reveal</span></div>
+  </div>
+</section>
+
+<!-- 13 speaking practice -->
+<section class="slide" data-snow="heavy">
+  <h2 class="in">Speaking <em>practice</em></h2>
+  <div class="cue in">
+    <div class="box"><h3>Part 2</h3>Describe a cold or snowy day you remember.<br>You should say:<ul><li>when and where it was</li><li>what the weather was like</li><li>what you did that day</li></ul>and explain why you remember it.</div>
+    <div class="box"><h3>Parts 1 and 3</h3><ul><li>What's the weather like in your city in winter?</li><li>Do you prefer winter or summer? Why?</li><li>How does cold weather affect people's mood?</li><li>How should cities prepare for extreme weather?</li><li>Is climate change making winters milder?</li></ul></div>
+  </div>
+</section>
+
+<!-- 14 recap animated list -->
+<section class="slide" data-snow="heavy">
+  <h2 class="in">Today we <em>learned</em></h2>
+  <ol class="list">
+    <li><span><b>Weather types:</b> overcast, drizzle, downpour, gale, haze, heatwave</span></li>
+    <li><span><b>Collocations:</b> heavy rain, strong wind, thick fog, a harsh winter</span></li>
+    <li><span><b>Winter words:</b> blizzard, sleet, frost, black ice, slush, sub-zero</span></li>
+    <li><span><b>Idioms:</b> break the ice, snowed under, get cold feet, on thin ice</span></li>
+    <li><span><b>Exam tip:</b> one or two idioms per answer, in Speaking only</span></li>
+  </ol>
+</section>
+
+<div id="prog"></div>
+</div></div>
+<nav><button id="prev" aria-label="Previous slide">‹</button><span id="count">1 / 14</span><button id="next" aria-label="Next slide">›</button></nav>
+
+<script>
+{
+const stage=document.getElementById('stage'),slides=[...document.querySelectorAll('.slide')];
+let cur=0;
+const fit=()=>{const s=Math.min(innerWidth/1280,(innerHeight-70)/720);stage.style.transform=`scale(${s})`};
+addEventListener('resize',fit);fit();
+slides.forEach(sl=>{sl.querySelectorAll('ol.list li,.id,.q,.icons .card').forEach((el,i)=>el.style.animationDelay=(.25+i*.11)+'s')});
+let heavy=false;
+const show=i=>{cur=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  document.getElementById('count').textContent=`${cur+1} / ${slides.length}`;
+  document.getElementById('prog').style.width=((cur+1)/slides.length*100)+'%';
+  heavy=slides[cur].dataset.snow==='heavy'||cur===0};
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}if(['ArrowLeft','PageUp'].includes(e.key))show(cur-1)});
+let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)show(cur+(d<0?1:-1));tx=null});
+document.querySelectorAll('.quiz .q').forEach(q=>{const t=()=>{q.classList.toggle('show');const a=q.querySelector('.ans');a.textContent=q.classList.contains('show')?a.dataset.a:'tap to reveal'};q.onclick=t;q.onkeydown=e=>{if(e.key==='Enter'){e.stopPropagation();t()}}});
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');cv.width=1280;cv.height=720;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const flakes=Array.from({length:160},()=>({x:Math.random()*1280,y:Math.random()*720,r:1+Math.random()*3,v:.4+Math.random()*1.2,w:Math.random()*6}));
+const tick=t=>{cx.clearRect(0,0,1280,720);const n=heavy?160:40;cx.fillStyle='rgba(255,255,255,.85)';
+  for(let i=0;i<n;i++){const f=flakes[i];f.y+=f.v*(heavy?1.3:.8);f.x+=Math.sin(t/1200+f.w)*.4;if(f.y>724){f.y=-6;f.x=Math.random()*1280}
+    cx.globalAlpha=.35+f.r/5;cx.beginPath();cx.arc(f.x,f.y,f.r,0,7);cx.fill()}
+  cx.globalAlpha=1;requestAnimationFrame(tick)};
+if(!reduce)requestAnimationFrame(tick);
+show(0);
+}
+</script>
+</body>
+</html>

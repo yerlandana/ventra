@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crime and Prison Idioms · B1-B2 · IELTS Speaking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<style>
+:root{--ind:#2b2480;--ind2:#1d1860;--navy:#14104a;--lav:#a79bf0;--gold:#d9a93e;--gold2:#f0cb73;--ink:#fff;--mute:#c9c3f5}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0e0b36;overflow:hidden;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center}
+.slide{position:absolute;inset:0;background:radial-gradient(1200px 800px at 80% 10%,#3a31a8 0%,var(--ind) 45%,var(--ind2) 100%);overflow:hidden;visibility:hidden}
+.slide.on{visibility:visible}
+.deco{position:absolute;pointer-events:none}
+.ring{border:3px solid var(--lav);border-radius:50%;opacity:.35}
+.disc{background:var(--navy);border-radius:50%}
+.arch{background:var(--gold);border-radius:400px 400px 0 0}
+.dash{border:3px dashed var(--lav);border-radius:50%;opacity:.25}
+h1,h2{font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h2{font-size:92px;position:absolute;left:130px;top:96px}
+h2 em,h1 em{font-style:normal;color:var(--gold2)}
+.foot{position:absolute;left:130px;right:130px;bottom:44px;display:flex;justify-content:space-between;font-size:26px;color:var(--mute);font-weight:500}
+.n{position:absolute;right:130px;bottom:44px;font-size:26px;color:var(--mute);font-weight:700}
+/* entrance animations: only when slide is active */
+.a{opacity:0}
+.on .a{animation:up .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*.16s + .15s)}
+.on .pop{animation:pop .7s cubic-bezier(.2,.9,.3,1.2) forwards;animation-delay:calc(var(--i,0)*.16s + .15s)}
+.on .slide-l{animation:left .9s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i,0)*.16s + .1s)}
+@keyframes up{from{opacity:0;transform:translateY(38px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes left{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+@keyframes drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+.on .drift{animation:drift 7s ease-in-out infinite}
+/* idiom rows */
+.list{position:absolute;left:130px;right:130px;top:290px;display:flex;flex-direction:column;gap:34px}
+.row{display:flex;gap:38px;align-items:flex-start;background:rgba(20,16,74,.45);border:1px solid rgba(167,155,240,.22);border-radius:30px;padding:30px 44px}
+.num{flex:none;width:76px;height:76px;border-radius:50%;border:3px solid var(--gold);color:var(--gold2);font-weight:800;font-size:38px;display:grid;place-items:center;margin-top:4px}
+.t{flex:1}
+.id{font-size:50px;font-weight:800;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.lv{font-size:26px;font-weight:700;background:var(--gold);color:#2a1d00;border-radius:999px;padding:3px 20px}
+.mn{font-size:34px;color:var(--mute);font-weight:500;margin-top:6px}
+.ex{font-size:34px;font-style:italic;font-weight:500;margin-top:8px}
+.ex b{color:var(--gold2);font-weight:700;font-style:italic}
+/* cover */
+.cover h1{font-size:132px;position:absolute;left:130px;top:340px;width:1100px}
+.cover .sub{position:absolute;left:130px;top:700px;width:1000px;font-size:44px;color:var(--mute);font-weight:500;line-height:1.35}
+.logo{position:absolute;left:130px;top:96px;display:flex;align-items:center;gap:30px}
+.logo svg{width:130px;height:150px;overflow:visible}
+.logo circle{fill:none;stroke-width:12;stroke-linecap:round;stroke-dasharray:340;stroke-dashoffset:340}
+.on .logo .c1{animation:draw 1.4s ease forwards .2s;stroke:var(--gold)}
+.on .logo .c2{animation:draw 1.4s ease forwards .6s;stroke:var(--lav)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.logo span{font-size:76px;font-weight:800;letter-spacing:.02em}
+.logo span i{font-style:normal;color:var(--gold2)}
+/* model answer */
+.card{position:absolute;left:130px;right:130px;top:290px;background:rgba(20,16,74,.55);border:1px solid rgba(167,155,240,.25);border-radius:36px;padding:48px 60px}
+.q{font-size:38px;font-weight:700;color:var(--gold2);margin-bottom:26px}
+.ans{font-size:40px;line-height:1.5;font-weight:500}
+.ans mark{background:none;color:var(--gold2);font-weight:800;border-bottom:4px solid var(--gold)}
+.tips{position:absolute;left:130px;right:130px;top:820px;display:flex;gap:30px}
+.tips div{flex:1;font-size:32px;color:var(--mute);font-weight:500;background:rgba(20,16,74,.45);border-radius:24px;padding:22px 30px}
+.tips b{color:#fff}
+/* recap grid */
+.grid{position:absolute;left:130px;right:130px;top:280px;display:grid;grid-template-columns:1fr 1fr;gap:20px 60px}
+.g{display:flex;gap:22px;align-items:center;font-size:36px;font-weight:700;padding:12px 0;border-bottom:1px solid rgba(167,155,240,.25)}
+.g .num{width:56px;height:56px;font-size:28px;margin:0}
+.g small{font-size:28px;color:var(--mute);font-weight:500;margin-left:auto}
+/* nav */
+#nav{position:fixed;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:10px;z-index:5}
+#nav button{width:12px;height:12px;border-radius:50%;border:0;background:rgba(255,255,255,.3);cursor:pointer}
+#nav button.on{background:var(--gold2);width:34px;border-radius:8px}
+.ar{position:fixed;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;cursor:pointer;z-index:5}
+#pv{left:12px}#nx{right:12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.a{opacity:1!important}.logo circle{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 cover -->
+<section class="slide cover">
+  <div class="deco disc drift" style="width:760px;height:760px;right:-60px;top:130px"></div>
+  <div class="deco ring" style="width:900px;height:900px;right:-130px;top:60px"></div>
+  <div class="deco dash" style="width:1060px;height:1060px;right:-210px;top:-20px"></div>
+  <div class="deco arch pop" style="--i:3;width:260px;height:130px;right:310px;top:380px"></div>
+  <div class="deco ring" style="width:760px;height:760px;right:230px;bottom:-420px;border-width:46px;opacity:.22"></div>
+  <div class="logo"><svg viewBox="0 0 130 150"><circle class="c1" cx="65" cy="40" r="32"/><circle class="c2" cx="65" cy="100" r="40"/></svg><span>IELTS<i>8</i></span></div>
+  <h1 class="a" style="--i:2">Crime and <em>prison</em> idioms</h1>
+  <div class="sub a" style="--i:4">B1 to B2 idioms for IELTS Speaking, with examples you can use in your answers</div>
+  <div class="foot"><span>Dana Yerlanova · IELTS 8.0 · TESOL</span><span style="margin-right:90px">ielts8.kz</span></div>
+</section>
+
+<!-- 2 why -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">Why use <em>idioms</em>?</h2>
+  <div class="list">
+    <div class="row a" style="--i:1"><div class="num">1</div><div class="t"><div class="id">They raise your Lexical Resource score</div><div class="mn">Natural phrases show a wider range of vocabulary.</div></div></div>
+    <div class="row a" style="--i:2"><div class="num">2</div><div class="t"><div class="id">Use two or three per answer</div><div class="mn">Too many sound forced and memorised.</div></div></div>
+    <div class="row a" style="--i:3"><div class="num">3</div><div class="t"><div class="id">Choose idioms you can say naturally</div><div class="mn">Know the meaning, the grammar and the situation.</div></div></div>
+    <div class="row a" style="--i:4"><div class="num">4</div><div class="t"><div class="id">Always add a reason or an example</div><div class="mn">An idiom supports your idea, it does not replace it.</div></div></div>
+  </div>
+  <div class="n">2 / 10</div>
+</section>
+
+<!-- 3 breaking the law -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">Breaking the <em>law</em></h2>
+  <div class="list">
+    <div class="row a" style="--i:1"><div class="num">1</div><div class="t"><div class="id">break the law <span class="lv">B1</span></div><div class="mn">to do something that is illegal</div><div class="ex">Many teenagers <b>break the law</b> without realising the risk.</div></div></div>
+    <div class="row a" style="--i:2"><div class="num">2</div><div class="t"><div class="id">get away with it <span class="lv">B2</span></div><div class="mn">to avoid being punished for a crime</div><div class="ex">Some criminals <b>get away with it</b> because there is no evidence.</div></div></div>
+    <div class="row a" style="--i:3"><div class="num">3</div><div class="t"><div class="id">turn a blind eye <span class="lv">B2</span></div><div class="mn">to ignore wrong behaviour on purpose</div><div class="ex">Neighbours often <b>turn a blind eye</b> to small thefts.</div></div></div>
+  </div>
+  <div class="n">3 / 10</div>
+</section>
+
+<!-- 4 caught -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">Caught by the <em>police</em></h2>
+  <div class="list">
+    <div class="row a" style="--i:1"><div class="num">1</div><div class="t"><div class="id">caught red-handed <span class="lv">B2</span></div><div class="mn">caught while you are doing something wrong</div><div class="ex">The thief was <b>caught red-handed</b> leaving the shop.</div></div></div>
+    <div class="row a" style="--i:2"><div class="num">2</div><div class="t"><div class="id">on the run <span class="lv">B1</span></div><div class="mn">escaping from the police</div><div class="ex">The robbers are still <b>on the run</b> after the bank job.</div></div></div>
+    <div class="row a" style="--i:3"><div class="num">3</div><div class="t"><div class="id">partners in crime <span class="lv">B2</span></div><div class="mn">people who do something wrong together</div><div class="ex">The two brothers were <b>partners in crime</b> for years.</div></div></div>
+  </div>
+  <div class="n">4 / 10</div>
+</section>
+
+<!-- 5 court -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">In <em>court</em></h2>
+  <div class="list">
+    <div class="row a" style="--i:1"><div class="num">1</div><div class="t"><div class="id">throw the book at someone <span class="lv">B2</span></div><div class="mn">to give the strictest punishment possible</div><div class="ex">The judge <b>threw the book at</b> him for repeated fraud.</div></div></div>
+    <div class="row a" style="--i:2"><div class="num">2</div><div class="t"><div class="id">a slap on the wrist <span class="lv">B2</span></div><div class="mn">a very mild punishment</div><div class="ex">A small fine is just <b>a slap on the wrist</b> for rich offenders.</div></div></div>
+    <div class="row a" style="--i:3"><div class="num">3</div><div class="t"><div class="id">an eye for an eye <span class="lv">B2</span></div><div class="mn">punishment equal to the crime</div><div class="ex">I don't believe in <b>an eye for an eye</b>, because it creates more violence.</div></div></div>
+  </div>
+  <div class="n">5 / 10</div>
+</section>
+
+<!-- 6 prison -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">Life in <em>prison</em></h2>
+  <div class="list">
+    <div class="row a" style="--i:1"><div class="num">1</div><div class="t"><div class="id">behind bars <span class="lv">B1</span></div><div class="mn">in prison</div><div class="ex">Dangerous criminals should be kept <b>behind bars</b>.</div></div></div>
+    <div class="row a" style="--i:2"><div class="num">2</div><div class="t"><div class="id">serve time <span class="lv">B2</span></div><div class="mn">to spend a period of time in prison</div><div class="ex">He <b>served time</b> for five years and lost contact with his family.</div></div></div>
+    <div class="row a" style="--i:3"><div class="num">3</div><div class="t"><div class="id">go straight <span class="lv">B2</span></div><div class="mn">to stop committing crimes and live honestly</div><div class="ex">Many ex-prisoners want to <b>go straight</b>, but they can't find a job.</div></div></div>
+  </div>
+  <div class="n">6 / 10</div>
+</section>
+
+<!-- 7 prevention -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">Preventing <em>crime</em></h2>
+  <div class="list">
+    <div class="row a" style="--i:1"><div class="num">1</div><div class="t"><div class="id">crime doesn't pay <span class="lv">B1</span></div><div class="mn">crime never brings real, lasting success</div><div class="ex">Schools should teach teenagers that <b>crime doesn't pay</b>.</div></div></div>
+    <div class="row a" style="--i:2"><div class="num">2</div><div class="t"><div class="id">nip it in the bud <span class="lv">B2</span></div><div class="mn">to stop a problem early, before it grows</div><div class="ex">Teachers can <b>nip</b> bullying <b>in the bud</b> before it turns violent.</div></div></div>
+    <div class="row a" style="--i:3"><div class="num">3</div><div class="t"><div class="id">tough on crime <span class="lv">B2</span></div><div class="mn">using strict laws and punishments against crime</div><div class="ex">Some governments are <b>tough on crime</b>, but crime rates stay high.</div></div></div>
+  </div>
+  <div class="n">7 / 10</div>
+</section>
+
+<!-- 8 model answer -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">Model <em>answer</em></h2>
+  <div class="card a" style="--i:1">
+    <div class="q">Part 3: How can governments reduce crime?</div>
+    <div class="ans">I think governments should <mark>nip crime in the bud</mark> by investing in education, because young people who see no future are more likely to <mark>break the law</mark>. Of course, criminals who are <mark>caught red-handed</mark> should be kept <mark>behind bars</mark>, but prison should also help people <mark>go straight</mark>. Otherwise, they will simply return to crime.</div>
+  </div>
+  <div class="tips">
+    <div class="a" style="--i:3"><b>1.</b> Answer the question first.</div>
+    <div class="a" style="--i:4"><b>2.</b> Give a reason with "because".</div>
+    <div class="a" style="--i:5"><b>3.</b> Five idioms is a lot, so use two or three.</div>
+  </div>
+  <div class="n">8 / 10</div>
+</section>
+
+<!-- 9 practice -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">Your <em>turn</em></h2>
+  <div class="list">
+    <div class="row a" style="--i:1"><div class="num">1</div><div class="t"><div class="id">Part 1: Do you feel safe where you live?</div></div></div>
+    <div class="row a" style="--i:2"><div class="num">2</div><div class="t"><div class="id">Part 2: Describe a crime story you heard in the news.</div></div></div>
+    <div class="row a" style="--i:3"><div class="num">3</div><div class="t"><div class="id">Part 3: Should prison be about punishment or change?</div></div></div>
+    <div class="row a" style="--i:4"><div class="num">4</div><div class="t"><div class="id">Part 3: Why do some people turn to crime?</div></div></div>
+  </div>
+  <div class="n">9 / 10</div>
+</section>
+
+<!-- 10 recap list -->
+<section class="slide">
+  <div class="deco disc" style="width:520px;height:520px;right:-120px;top:-120px"></div>
+  <div class="deco ring" style="width:700px;height:700px;right:-210px;top:-210px"></div>
+  <h2 class="slide-l">12 idioms to <em>remember</em></h2>
+  <div class="grid">
+    <div class="g a" style="--i:1"><div class="num">1</div>break the law<small>B1</small></div>
+    <div class="g a" style="--i:2"><div class="num">7</div>throw the book at<small>B2</small></div>
+    <div class="g a" style="--i:3"><div class="num">2</div>get away with it<small>B2</small></div>
+    <div class="g a" style="--i:4"><div class="num">8</div>a slap on the wrist<small>B2</small></div>
+    <div class="g a" style="--i:5"><div class="num">3</div>turn a blind eye<small>B2</small></div>
+    <div class="g a" style="--i:6"><div class="num">9</div>an eye for an eye<small>B2</small></div>
+    <div class="g a" style="--i:7"><div class="num">4</div>caught red-handed<small>B2</small></div>
+    <div class="g a" style="--i:8"><div class="num">10</div>behind bars<small>B1</small></div>
+    <div class="g a" style="--i:9"><div class="num">5</div>on the run<small>B1</small></div>
+    <div class="g a" style="--i:10"><div class="num">11</div>serve time<small>B2</small></div>
+    <div class="g a" style="--i:11"><div class="num">6</div>partners in crime<small>B2</small></div>
+    <div class="g a" style="--i:12"><div class="num">12</div>go straight<small>B2</small></div>
+  </div>
+  <div class="n">10 / 10</div>
+</section>
+
+</div>
+<button class="ar" id="pv" aria-label="Previous">‹</button><button class="ar" id="nx" aria-label="Next">›</button>
+<div id="nav"></div>
+<script>
+(function(){
+  var st=document.getElementById('stage'),sl=[].slice.call(document.querySelectorAll('.slide')),nav=document.getElementById('nav'),k=0;
+  function fit(){var s=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform='translate(-50%,-50%) scale('+s+')'}
+  addEventListener('resize',fit);fit();
+  sl.forEach(function(_,i){var b=document.createElement('button');b.onclick=function(){go(i)};nav.appendChild(b)});
+  function go(i){
+    k=Math.max(0,Math.min(sl.length-1,i));
+    sl.forEach(function(s,j){s.classList.remove('on');if(j===k){void s.offsetWidth;s.classList.add('on')}});
+    [].forEach.call(nav.children,function(b,j){b.className=j===k?'on':''});
+    try{history.replaceState(null,'','#s'+(k+1))}catch(e){}
+  }
+  document.getElementById('pv').onclick=function(){go(k-1)};
+  document.getElementById('nx').onclick=function(){go(k+1)};
+  addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(k+1)}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(k-1)}
+    if(e.key==='Home')go(0);if(e.key==='End')go(sl.length-1);
+  });
+  var x0=null;addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+  addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(k+(d<0?1:-1));x0=null});
+  var m=/^#s(\d+)$/.exec(location.hash);go(m?parseInt(m[1],10)-1:0);
+})();
+</script>
+</body>
+</html>
