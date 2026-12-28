@@ -12,6 +12,7 @@ import LoginScene from "./LoginScene";
 import MockHub, { MockStrip, LessonMocks, MockFrame } from "./MockHub";
 import ReelsPage from "./ReelsPage";
 import TopicsPage, { TopicsReport } from "./TopicsPage";
+import { Part1Bank, Part2Bank, Part3Bank } from "./SpeakingBank";
 import InstallHint from "./InstallHint";
 import { MOCKS } from "./mockTests";
 import { t, useLang, LangSwitch } from "./i18n";
@@ -4269,7 +4270,6 @@ function PsychPage({ session, logout, setPage, isAdmin }) {
 // ══════════════════════════════════════════
 // SPEAKING WORLD (premium — teacher opens access)
 // ══════════════════════════════════════════
-const spkTime = (s) => `${Math.floor(Math.max(0,s)/60)}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
 const SPK_PART1 = [
   { icon:"🏙️", topic:"Hometown", qs:["Where is your hometown?","What do you like most about it?","Has it changed much in recent years?","Would you recommend it to a tourist?"], tip:"Add a reason + one small detail to every answer — never reply in a single word." },
   { icon:"💼", topic:"Work or Studies", qs:["Do you work or are you a student?","Why did you choose this field?","What is the most difficult part of it?","What would you like to do in the future?"], tip:"Use present tenses for facts and 'would like to' for future plans." },
@@ -4324,27 +4324,15 @@ const SPK_LEVELS = [
 function SpeakingWorld({ session, logout, setPage, isAdmin }) {
   const [access, setAccess] = useState(null); // null = checking
   const [tab, setTab] = useState("part1");
-  // Part 2 practice
-  const [cueIdx, setCueIdx] = useState(0);
-  const [phase, setPhase] = useState("idle"); // idle | prep | talk | done
-  const [sec, setSec] = useState(0);
+  // Part 2: the open cue card (a key from allCards in SpeakingBank.js)
+  const [cueKey, setCueKey] = useState(undefined);
+  const openDeck = (id) => { try { sessionStorage.setItem("ielts8-topic-open", id); } catch (e) { /* ignore */ } setPage("topics"); window.scrollTo(0, 0); };
+  const openCard = (key) => { setCueKey(key); setTab("part2"); window.scrollTo(0, 0); };
 
   useEffect(() => {
     if (isAdmin || hasFullAccess(session.email)) { setAccess(true); return; }
     FB.getStudent(session.email).then(s => setAccess(!!(s && s.speaking))).catch(() => setAccess(false));
   }, [session.email, isAdmin]);
-
-  useEffect(() => {
-    if (phase !== "prep" && phase !== "talk") return;
-    if (sec <= 0) { if (phase === "prep") { setPhase("talk"); setSec(120); } else { setPhase("done"); } return; }
-    const id = setTimeout(() => setSec(s => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [phase, sec]);
-
-  const startCue = () => { setPhase("prep"); setSec(60); };
-  const resetCue = () => { setPhase("idle"); setSec(0); };
-  const newCue = () => { setCueIdx(i => (i + 1) % SPK_CUE.length); resetCue(); };
-  const cue = SPK_CUE[cueIdx];
 
   // ── checking ──
   if (access === null) {
@@ -4363,7 +4351,7 @@ function SpeakingWorld({ session, logout, setPage, isAdmin }) {
           <div style={{ position:"absolute", top:12, right:16, fontSize:30, opacity:0.18 }}>🛫</div>
           <div style={{ fontSize:11, fontWeight:800, letterSpacing:"1.6px", textTransform:"uppercase", color:"#e8b923" }}>Premium · Departure lounge</div>
           <h2 style={{ margin:"3px 0 4px", fontSize:22, fontWeight:800 }}>🎤 Speaking World</h2>
-          <p style={{ margin:0, opacity:0.82, fontSize:13 }}>Everything for IELTS Speaking Parts 1–3 — practise, time yourself, and speak like a Band 7+.</p>
+          <p style={{ margin:0, opacity:0.82, fontSize:13 }}>This season's exam questions for Parts 1–3: May – December 2026 and the new September 2026 – April 2027 set. Practise, time yourself, and speak like a Band 7+.</p>
           <a href="/speaking-guide.html" target="_blank" rel="noreferrer" style={{ display:"inline-block", marginTop:12, padding:"8px 16px", borderRadius:999, background:"#e8b923", color:"#3a2a00", fontWeight:800, fontSize:12.5, textDecoration:"none" }}>📖 Open the full Speaking guide →</a>
         </div>
 
@@ -4373,51 +4361,11 @@ function SpeakingWorld({ session, logout, setPage, isAdmin }) {
           ))}
         </div>
 
-        {tab==="part1" && SPK_PART1.map(t => (
-          <div key={t.topic} style={{ background:"white", borderRadius:16, padding:"16px 18px", border:"1px solid #e5edf7", boxShadow:"0 6px 16px rgba(13,37,64,.05)", marginBottom:12 }}>
-            <div style={{ fontSize:16, fontWeight:800, color:"#0d2540" }}>{t.icon} {t.topic}</div>
-            <ul style={{ margin:"10px 0 0", paddingLeft:20, color:"#334155", fontSize:14, lineHeight:1.8 }}>{t.qs.map((q,i)=><li key={i}>{q}</li>)}</ul>
-            <div style={{ marginTop:10, fontSize:12.5, color:"#8a5a12", background:"#fff7e6", borderRadius:10, padding:"9px 12px" }}>💡 {t.tip}</div>
-          </div>
-        ))}
+        {tab==="part1" && <Part1Bank classics={SPK_PART1} onOpenDeck={openDeck} />}
 
-        {tab==="part2" && (
-          <div>
-            <div style={{ background:"white", borderRadius:16, padding:"18px", border:"1px solid #e5edf7", boxShadow:"0 8px 22px rgba(13,37,64,.08)", marginBottom:14 }}>
-              <div style={{ fontSize:11, fontWeight:800, letterSpacing:"1px", textTransform:"uppercase", color:"#5F4FD9" }}>Cue card</div>
-              <div style={{ fontSize:18, fontWeight:800, color:"#0d2540", margin:"4px 0 10px" }}>{cue.title}</div>
-              <div style={{ fontSize:13, color:"#64748b", marginBottom:6 }}>You should say:</div>
-              <ul style={{ margin:0, paddingLeft:20, color:"#334155", fontSize:14, lineHeight:1.8 }}>{cue.bullets.map((b,i)=><li key={i}>{b}</li>)}</ul>
-              <div style={{ marginTop:12, fontSize:12.5, color:"#8a5a12", background:"#fff7e6", borderRadius:10, padding:"9px 12px" }}>💡 {cue.tip}</div>
+        {tab==="part2" && <Part2Bank classics={SPK_CUE} selected={cueKey} onSelect={setCueKey} onOpenDeck={openDeck} />}
 
-              <div style={{ marginTop:16, textAlign:"center", background:"#0d2540", borderRadius:14, padding:"16px", color:"white" }}>
-                <div style={{ fontSize:12, opacity:0.7, letterSpacing:"0.5px", textTransform:"uppercase" }}>
-                  {phase==="idle" && "Ready when you are"}
-                  {phase==="prep" && "⏳ Preparation — make notes"}
-                  {phase==="talk" && "🎙️ Speak now — keep going!"}
-                  {phase==="done" && "✅ Time! Well done"}
-                </div>
-                {(phase==="prep"||phase==="talk") && <div style={{ fontSize:44, fontWeight:800, fontVariantNumeric:"tabular-nums", color: phase==="talk"?"#e8b923":"#9ED9CF" }}>{spkTime(sec)}</div>}
-                {phase==="idle" && <div style={{ fontSize:13, opacity:0.8, margin:"6px 0 12px" }}>1 min to prepare · 2 min to talk</div>}
-                {phase==="done" && <div style={{ fontSize:13, opacity:0.85, margin:"6px 0 12px" }}>Rate your fluency, vocab, grammar & pronunciation — then try another card.</div>}
-                <div style={{ display:"flex", gap:8, justifyContent:"center", flexWrap:"wrap", marginTop:10 }}>
-                  {phase==="idle" && <button onClick={startCue} style={spkBtn("#e8b923","#3a2a00")}>▶ Start (1 min prep)</button>}
-                  {phase==="prep" && <button onClick={()=>{setPhase("talk");setSec(120);}} style={spkBtn("#e8b923","#3a2a00")}>Skip to talk →</button>}
-                  {(phase==="prep"||phase==="talk") && <button onClick={resetCue} style={spkBtn("rgba(255,255,255,0.15)","white")}>Stop</button>}
-                  <button onClick={newCue} style={spkBtn("rgba(255,255,255,0.15)","white")}>↻ New card</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {tab==="part3" && SPK_PART3.map(t => (
-          <div key={t.theme} style={{ background:"white", borderRadius:16, padding:"16px 18px", border:"1px solid #e5edf7", boxShadow:"0 6px 16px rgba(13,37,64,.05)", marginBottom:12 }}>
-            <div style={{ fontSize:16, fontWeight:800, color:"#0d2540" }}>{t.theme}</div>
-            <ul style={{ margin:"10px 0 0", paddingLeft:20, color:"#334155", fontSize:14, lineHeight:1.8 }}>{t.qs.map((q,i)=><li key={i}>{q}</li>)}</ul>
-            <div style={{ marginTop:10, fontSize:12.5, color:"#0d4f45", background:"#e2ece5", borderRadius:10, padding:"9px 12px" }}>🎯 Strategy: {t.strategy}</div>
-          </div>
-        ))}
+        {tab==="part3" && <Part3Bank classics={SPK_PART3} onOpenCard={openCard} />}
 
         {tab==="phrases" && SPK_PHRASES.map(g => (
           <div key={g.group} style={{ background:"white", borderRadius:16, padding:"16px 18px", border:"1px solid #e5edf7", boxShadow:"0 6px 16px rgba(13,37,64,.05)", marginBottom:12 }}>
@@ -4469,7 +4417,6 @@ function SpeakingWorld({ session, logout, setPage, isAdmin }) {
     </div>
   );
 }
-const spkBtn = (bg,c) => ({ padding:"9px 15px", borderRadius:999, border:"none", background:bg, color:c, fontWeight:800, fontSize:13, cursor:"pointer" });
 
 export default function App() {
   useLang();
