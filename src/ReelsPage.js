@@ -14,6 +14,9 @@ const isFile = (url) => (/^https?:\/\//i.test(url || "") || /^\/[\w/.-]+$/.test(
 
 // Shown until the teacher saves the feed for the first time; after that config/reels is the whole list.
 export const STARTER_REELS = [
+  { id:"advdis-opinion", url:"/course/adv-dis/reel-1-opinion.mp4", caption:"Advantages & Disadvantages: do you need an opinion? One word in the question decides", tag:"Writing" },
+  { id:"advdis-67", url:"/course/adv-dis/reel-2-67-percent.mp4", caption:"67% of your Writing score comes from one essay", tag:"Writing" },
+  { id:"advdis-peel", url:"/course/adv-dis/reel-3-peel.mp4", caption:"PEEL: why your essay gets Band 5", tag:"Writing" },
   { id:"maps-3-stages", url:"/course/maps/maps-3-stages-reel.mp4", caption:"Maps in IELTS Writing: 3 stages to Band 7+", tag:"Writing" },
   { id:"maps-1", url:"/course/maps/maps-1-introduction.mp4", caption:"Maps, part 1 of 3: Introduction", tag:"Writing" },
   { id:"maps-2", url:"/course/maps/maps-2-overview.mp4", caption:"Maps, part 2 of 3: Overview", tag:"Writing" },
