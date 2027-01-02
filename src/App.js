@@ -70,7 +70,7 @@ async function resolveSession(user) {
   if (!student) throw new Error("no-access");
   if (student.status === "revoked") throw new Error("revoked");
   await FB.updateStudent(email, { lastLogin: new Date().toISOString() });
-  return { email, role: "student", name: student.name || user.displayName || email, masterclassOnly: student.plan === "masterclass" };
+  return { email, role: "student", name: student.name || user.displayName || email, masterclassOnly: student.plan === "masterclass", realEnglish: !!student.realEnglish };
 }
 
 // ─── FIRESTORE HELPERS ───
@@ -798,6 +798,8 @@ const SLIDES_POINTS = 5;
 const WORDS_POINTS = 15;
 // Courses that students cannot open: only the IELTS course is open to them (the teacher sees everything).
 const STUDENT_LOCKED_COURSES = ["real-english", "masterclass"];
+// The teacher opens Real English (B1 -> B2) per student: students/{email}.realEnglish, button "B1–B2" in the admin panel.
+const lockedCoursesFor = (session, isAdmin) => isAdmin ? [] : STUDENT_LOCKED_COURSES.filter(id => !(id === "real-english" && session && session.realEnglish));
 const isMock = (lesson) => lesson.tag === "Mock" || lesson.tag === "Final";
 // Lesson number as students see it: position in the course, mock tests included (1..25).
 // `lesson.n` stays the topic number (1..20) that the workbook, words and decks are keyed by.
@@ -2398,6 +2400,11 @@ function AdminPanel({ session, logout, setPage, modules }) {
     refresh();
   };
 
+  const toggleB1B2 = async (email, on) => {
+    await FB.updateStudent(email, { realEnglish: !on });
+    refresh();
+  };
+
   const toggleSpeaking = async (email, on) => {
     await FB.updateStudent(email, { speaking: !on });
     refresh();
@@ -2566,6 +2573,9 @@ function AdminPanel({ session, logout, setPage, modules }) {
                 </button>
                 <button onClick={()=>setModulesFor(panelOpen?null:email)} title="Open individual modules for this student" style={{ padding:"5px 10px", borderRadius:999, border:`1px solid ${unlocked.length?"#5F4FD9":"#e5e5e5"}`, cursor:"pointer", fontSize:11, fontWeight:700, background:unlocked.length?"#e8f0fb":"white", color:unlocked.length?"#154a86":"#666" }}>
                   🔓 Modules{unlocked.length?` (${unlocked.length})`:""} {panelOpen?"▲":"▼"}
+                </button>
+                <button aria-pressed={!!info.realEnglish} onClick={()=>toggleB1B2(email, !!info.realEnglish)} title="Open the Real English course (B1 → B2) for this student" style={{ padding:"5px 10px", borderRadius:999, border:`1px solid ${info.realEnglish?"#1E7A4F":"#e5e5e5"}`, cursor:"pointer", fontSize:11, fontWeight:700, background:info.realEnglish?"#e8f3ec":"white", color:info.realEnglish?"#155e37":"#666" }}>
+                  {info.realEnglish?"📗 B1–B2 ✓":"📗 B1–B2 Open"}
                 </button>
                 <button onClick={()=>toggleSpeaking(email, !!info.speaking)} title="Paid Speaking World access" style={{ padding:"5px 10px", borderRadius:999, border:`1px solid ${info.speaking?"#B8860B":"#e5e5e5"}`, cursor:"pointer", fontSize:11, fontWeight:700, background:info.speaking?"#fff7e0":"white", color:info.speaking?"#8a5a12":"#666" }}>
                   {info.speaking?"🎤 Speaking ✓":"🎤 Open"}
@@ -3000,7 +3010,7 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
               <div style={{ margin:"26px 0 0" }}>
                 {sectionHead("My Courses", viewAll("courses"))}
                 <CourseCatalog email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }}
-                  ielts={{ done: doneCount, total: allLessons.length }} locked={isAdmin ? [] : STUDENT_LOCKED_COURSES} onOpen={(id) => setPage(id === "ielts" ? "courses" : id === "real-english" ? "realenglish" : "masterclass")} />
+                  ielts={{ done: doneCount, total: allLessons.length }} locked={lockedCoursesFor(session, isAdmin)} onOpen={(id) => setPage(id === "ielts" ? "courses" : id === "real-english" ? "realenglish" : "masterclass")} />
               </div>
 
               <div style={{ margin:"26px 0 0" }}>
@@ -3071,7 +3081,7 @@ function CoursePage({ session, setPage, setCurrentLesson, isAdmin, modules, view
 
           <div style={{ marginBottom:22 }}>
             <CourseCatalog email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }}
-              ielts={{ done: doneCount, total: allLessons.length }} locked={isAdmin ? [] : STUDENT_LOCKED_COURSES}
+              ielts={{ done: doneCount, total: allLessons.length }} locked={lockedCoursesFor(session, isAdmin)}
               onOpen={(id) => id === "ielts" ? document.getElementById("ielts-modules")?.scrollIntoView({ behavior:"smooth" }) : setPage(id === "real-english" ? "realenglish" : "masterclass")} />
           </div>
           <h3 id="ielts-modules" style={{ margin:"0 0 12px", fontSize:18, fontWeight:800, color:"#15225A", scrollMarginTop:80 }}>IELTS Course · B2 → Band 8</h3>
@@ -3524,6 +3534,17 @@ const EXTRA_DECKS = {
 // Extra topics added to a lesson from code (files in public/course/...): a full lesson video,
 // short vertical clips and the essay skeleton for the topic. Shown under the lesson steps.
 const EXTRA_TOPICS = {
+  // Lesson 4 already shows the advantages skeleton in its task step, so no skeleton here.
+  "1-4": [{
+    title:"IELTS Writing Task 2: Advantages & Disadvantages Essay",
+    video:{ src:"/course/adv-dis/adv-dis-lesson.mp4", title:"Advantages & Disadvantages Essay: full lesson", time:"10 min" },
+    clipsTitle:"Short videos",
+    clips:[
+      { src:"/course/adv-dis/reel-1-opinion.mp4", title:"Do you need an opinion?" },
+      { src:"/course/adv-dis/reel-2-67-percent.mp4", title:"67% of your Writing score" },
+      { src:"/course/adv-dis/reel-3-peel.mp4", title:"PEEL: why your essay gets Band 5" },
+    ],
+  }],
   "5-1": [{
     title:"IELTS Writing Task 1: Maps",
     video:{ src:"/course/maps/maps-lesson.mp4", title:"Writing Task 1 Maps: full lesson", time:"12 min" },
@@ -3551,7 +3572,7 @@ function ExtraTopics({ topics }) {
         )}
         {tp.clips && tp.clips.length > 0 && (
           <>
-            <div style={{ fontWeight:800, fontSize:15, marginBottom:8 }}>{t("Short version in 3 parts")}</div>
+            <div style={{ fontWeight:800, fontSize:15, marginBottom:8 }}>{t(tp.clipsTitle || "Short version in 3 parts")}</div>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(150px,1fr))", gap:12, marginBottom:14 }}>
               {tp.clips.map(c => (
                 <div key={c.src}>
@@ -4507,7 +4528,7 @@ export default function App() {
       saved={{ load: () => FB.getReelsSaved(session.email), save: (ids) => FB.setReelsSaved(session.email, ids) }} /> :
     page === "pronounce" ? <MockFrame m={{ title:"Pronunciation Challenge & Shadowing", href:"/pronunciation-challenge.html", time:"🇺🇸" }} onClose={() => setPage("course")} /> :
     page === "essays" ? <EssayCheckerPage key={session.email} email={session.email} store={{ load: () => FB.getEssays(session.email), save: (e) => FB.setEssays(session.email, e) }} check={requestAiCheck} Report={AiReport} skeletons={SKELETONS} /> :
-    page === "realenglish" && isAdmin ? <RealEnglishPage key={session.email} email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }} /> :
+    page === "realenglish" && (isAdmin || session.realEnglish) ? <RealEnglishPage key={session.email} email={session.email} store={{ load: () => FB.getRealEnglish(session.email), save: (p) => FB.setRealEnglish(session.email, p) }} /> :
     page === "mocks" ? <MockHub key={session.email} email={session.email} store={{ load: () => FB.getMocks(session.email), save: (m) => FB.setMocks(session.email, m) }} /> :
     page === "workbook" ? <WorkbookPage key={session.email} email={session.email} name={session.name} store={{ load: () => FB.getWorkbook(session.email), save: (w) => FB.setWorkbook(session.email, w) }} /> :
     page === "discussion" ? <DiscussionPage /> :
